@@ -1,0 +1,4417 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>시계열 분석 · TimeSeries</title>
+  <style>
+    @font-face {
+      font-family: "Pretendard Variable";
+      font-style: normal;
+      font-weight: 45 920;
+      font-display: swap;
+      src:
+        url("./fonts/PretendardVariable.woff2") format("woff2-variations"),
+        url("./fonts/PretendardVariable.woff2") format("woff2");
+    }
+
+    :root {
+      color-scheme: light dark;
+      --ivory-50: #FDFDFC;
+      --ivory-100: #FAFAF9;
+      --ivory-200: #F3F3F1;
+      --ivory-300: #E9E9E6;
+      --ivory-400: #E4E4E0;
+
+      --ink-900: #1A1A19;
+      --ink-700: #4A4A47;
+      --ink-500: #8A8A85;
+      --ink-300: #B4B4AF;
+
+      --bg: var(--ivory-100);
+      --surface: var(--ivory-50);
+      --sunken: rgba(243, 243, 241, 0.65);
+      --surface-2: var(--ivory-200);
+      --selected: rgba(233, 233, 230, 0.72);
+      --hairline: var(--ivory-300);
+      --border: var(--ivory-400);
+
+      --ink: var(--ink-900);
+      --ink-soft: var(--ink-700);
+      --muted: var(--ink-500);
+      --faint: var(--ink-300);
+
+      --ok: #03B26C;
+      --ok-hover: #029E60;
+      --ok-active: #028A54;
+      --ok-tint: #E6F7EF;
+      --danger: #F04452;
+      --danger-active: #E42939;
+      --danger-tint: #FDEDEE;
+
+      --accent: var(--ok);
+      --action: var(--ok);
+      --action-hover: var(--ok-hover);
+      --error: var(--danger);
+      --error-bg: var(--danger-tint);
+
+      --plot-grid: #ECECE8;
+      --plot-axis: #B4B4AF;
+      --plot-zero: #8A8A85;
+      --plot-crosshair: #8A8A85;
+      --plot-significant: #F04452;
+      --plot-band: rgba(3, 178, 108, 0.14);
+      --plot-blue: #03B26C;
+      --plot-ink: #1A1A19;
+
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --shadow-soft: 0 1px 2px rgba(24, 24, 22, 0.04), 0 2px 6px rgba(24, 24, 22, 0.03);
+      --shadow-lift: 0 4px 12px rgba(24, 24, 22, 0.07), 0 12px 32px rgba(24, 24, 22, 0.05);
+      --radius-card: 14px;
+      --radius-ctrl: 10px;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+      --t-fast: 150ms;
+      --t-base: 220ms;
+
+      font-family: var(--font-sans);
+      font-feature-settings: "ss10", "tnum";
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #14130F;
+        --surface: #1A1815;
+        --sunken: #1A1815;
+        --surface-2: #23211D;
+        --selected: #2E2B25;
+        --hairline: #23211D;
+        --border: #2E2B25;
+
+        --ink: #E8E5DD;
+        --ink-soft: #B5AFA2;
+        --muted: #8A857A;
+        --faint: #5D5950;
+
+        --ok: #2FCB85;
+        --ok-hover: #45D594;
+        --ok-active: #22B474;
+        --ok-tint: rgba(47, 203, 133, 0.14);
+        --danger: #FF5E6A;
+        --danger-active: #FF7A84;
+        --danger-tint: rgba(255, 94, 106, 0.14);
+
+        --plot-grid: #23211D;
+        --plot-axis: #5D5950;
+        --plot-zero: #8A857A;
+        --plot-crosshair: #8A857A;
+        --plot-significant: #FF5E6A;
+        --plot-band: rgba(47, 203, 133, 0.16);
+        --plot-blue: #2FCB85;
+        --plot-ink: #E8E5DD;
+
+        --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.2);
+        --shadow-lift: 0 6px 20px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14130F;
+      --surface: #1A1815;
+      --sunken: #1A1815;
+      --surface-2: #23211D;
+      --selected: #2E2B25;
+      --hairline: #23211D;
+      --border: #2E2B25;
+
+      --ink: #E8E5DD;
+      --ink-soft: #B5AFA2;
+      --muted: #8A857A;
+      --faint: #5D5950;
+
+      --ok: #2FCB85;
+      --ok-hover: #45D594;
+      --ok-active: #22B474;
+      --ok-tint: rgba(47, 203, 133, 0.14);
+      --danger: #FF5E6A;
+      --danger-active: #FF7A84;
+      --danger-tint: rgba(255, 94, 106, 0.14);
+
+      --plot-grid: #23211D;
+      --plot-axis: #5D5950;
+      --plot-zero: #8A857A;
+      --plot-crosshair: #8A857A;
+      --plot-significant: #FF5E6A;
+      --plot-band: rgba(47, 203, 133, 0.16);
+      --plot-blue: #2FCB85;
+      --plot-ink: #E8E5DD;
+
+      --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.2);
+      --shadow-lift: 0 6px 20px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    :root[data-theme="light"] { color-scheme: light; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+    [hidden] { display: none !important; }
+    h1, h2, h3, p, dl, dt, dd, figure { margin: 0; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:disabled, input:disabled, select:disabled { opacity: .45; cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+    /* ── Budu 3-Zone App Shell ── */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      position: relative;
+    }
+    .app-shell.is-dragging::after {
+      content: "CSV 또는 TXT 파일을 놓아 분석을 시작하세요";
+      position: fixed;
+      inset: 14px;
+      z-index: 80;
+      display: grid;
+      place-items: center;
+      border: 2px dashed var(--ok);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(6px);
+      color: var(--ok);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      pointer-events: none;
+    }
+
+    /* ── Left 64px Icon Rail (exact Budu WindowHome Rail) ── */
+    .budu-rail {
+      position: relative;
+      z-index: 30;
+      width: 64px;
+      flex: 0 0 64px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 18px 0 16px;
+      background: var(--bg);
+      border-right: 1px solid var(--hairline);
+    }
+    .rail-brand {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .rail-brand svg { width: 20px; height: 20px; display: block; }
+    .dashboard-tabs {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .rail-spacer { flex: 1; }
+    .rail-utils {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .rail-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+    .rail-btn svg { width: 18px; height: 18px; display: block; }
+    .rail-btn:hover { color: var(--ink); background: color-mix(in srgb, var(--surface-2) 65%, transparent); }
+    .rail-btn[aria-selected="true"],
+    .rail-btn[aria-pressed="true"] {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .rail-btn[aria-selected="true"]::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--ok);
+    }
+    .rail-tip {
+      pointer-events: none;
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      white-space: nowrap;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lift);
+      opacity: 0;
+      transition: opacity var(--t-fast) var(--ease);
+    }
+    .rail-btn:hover .rail-tip,
+    .rail-btn:focus-visible .rail-tip { opacity: 1; transition-delay: 180ms; }
+    .rail-label { display: none; }
+
+    /* ── Left Collapsible Sunken Inspector (exact Budu RailPage / Library) ── */
+    .budu-inspector {
+      width: 272px;
+      flex: 0 0 272px;
+      height: 100%;
+      overflow-y: auto;
+      padding: 24px 18px 20px;
+      background: var(--sunken);
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .app-shell.is-inspector-collapsed .budu-inspector { display: none; }
+
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .inspector-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .inspector-section + .inspector-section {
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+    }
+    .file-facts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 10px;
+      padding: 2px 0;
+    }
+    .file-facts dt { font-size: 12px; color: var(--muted); }
+    .file-facts dd {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .file-facts .fact-pair { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .file-facts .fact-pair:last-child { text-align: right; }
+
+    .inspector-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .order-triple {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .inspector-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .inspector-field > span,
+    .inspector-field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .inspector-field select,
+    .inspector-field input {
+      width: 100%;
+      min-width: 0;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color var(--t-fast) var(--ease);
+    }
+    .inspector-field select:focus,
+    .inspector-field input:focus { border-color: var(--ok); }
+
+    /* Budu Switch Row */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0 2px;
+    }
+    .switch-row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .switch-row-text > span:first-child {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .switch-state-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .budu-switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 40px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--border);
+      color: transparent;
+      font-size: 0;
+      transition: background-color var(--t-base) var(--ease);
+    }
+    .budu-switch::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+      transition: left var(--t-base) var(--ease);
+    }
+    .budu-switch[aria-checked="true"] { background: var(--ok); }
+    .budu-switch[aria-checked="true"]::after { left: 20px; }
+
+    .inspector-status {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    .inspector-status:empty { display: none; }
+    .inspector-selection {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ok);
+      overflow-wrap: anywhere;
+    }
+
+    .sidebar-model-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-model-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sidebar-model-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .sidebar-model-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.5;
+    }
+    .inspector-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--faint);
+      line-height: 1.5;
+    }
+
+    /* ── Buttons (Budu primaryBtn, GhostButton, IconButton, Tag) ── */
+    .button-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--ok);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .button-primary svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .button-primary:not(:disabled):hover {
+      background: var(--ok-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-soft);
+    }
+    .button-primary:not(:disabled):active { background: var(--ok-active); transform: translateY(0); }
+    .budu-inspector .button-primary { width: 100%; }
+
+    .link,
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink-soft);
+      box-shadow: inset 0 0 0 1px var(--hairline);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .link:not(:disabled):hover,
+    .ghost-btn:not(:disabled):hover {
+      color: var(--ink);
+      background: var(--surface-2);
+    }
+    .link-inline {
+      display: inline;
+      height: auto;
+      padding: 0 2px;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      color: var(--ok);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .link-inline:hover { color: var(--ok-hover); background: transparent; }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+    .icon-btn svg { width: 16px; height: 16px; }
+    .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tag-ok { color: var(--ok); background: var(--ok-tint); }
+    .tag-danger { color: var(--danger); background: var(--danger-tint); }
+    .tag-idle { color: var(--muted); background: var(--selected); }
+
+    /* ── Main Flat Content Canvas (Budu WindowHome / LedgerPage) ── */
+    .budu-main {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      background: var(--bg);
+      padding: 26px clamp(24px, 4vw, 52px) 60px;
+    }
+    .main-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Context Eyebrow Strip (like Budu WindowHome top line) */
+    .context-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .context-facts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      min-width: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .context-facts .sep { color: var(--faint); }
+    .context-facts .strong { color: var(--ink-soft); font-weight: 600; }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--faint);
+      flex-shrink: 0;
+    }
+    .status-dot.is-ready { background: var(--ok); }
+    .context-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Panels */
+    .dashboard-panel { min-width: 0; outline: none; }
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px 18px;
+      margin-bottom: 22px;
+    }
+    .page-head-copy { min-width: 0; }
+    h2 {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -.015em;
+      color: var(--ink);
+    }
+    .page-sub {
+      margin-top: 5px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .lab h3 {
+      margin: 30px 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -.005em;
+    }
+    .lab p {
+      margin-block: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    /* Inline Form Controls */
+    .lab-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 14px;
+      align-items: flex-end;
+      margin: 0 0 18px;
+    }
+    .lab-form label,
+    .adf-switch-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .lab-form select,
+    .lab-form input {
+      min-width: 68px;
+      max-width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
+      font-size: 14px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color var(--t-fast) var(--ease);
+    }
+    .lab-form input { width: 76px; }
+    .lab-form select:focus,
+    .lab-form input:focus { border-color: var(--ok); }
+    .lab-form .button-primary { height: 36px; padding: 0 16px; border-radius: var(--radius-ctrl); }
+    .lab-form .link { height: 36px; }
+
+    /* Budu Segmented Switch */
+    .plot-switches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .plot-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .plot-switch button {
+      min-height: 30px;
+      padding: 4px 11px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .plot-switch button:not(:disabled):hover { color: var(--ink); }
+    .plot-switch button[aria-pressed="true"] {
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: var(--shadow-soft);
+      font-weight: 600;
+    }
+
+    /* Series Legend Strip */
+    .series-controls {
+      margin-bottom: 16px;
+      padding: 10px 0 12px;
+      border-block: 1px solid var(--hairline);
+    }
+    .series-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .series-toolbar p, .data-note { color: var(--muted); font-size: 12px; }
+    .series-toolbar .link { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+    .data-note { margin-top: 8px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; max-height: 112px; overflow: auto; }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      transition: background-color var(--t-fast) var(--ease);
+    }
+    .legend-item:has(input:not(:checked)) { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--hairline); }
+    .legend-item input { margin: 0; width: 14px; height: 14px; flex: 0 0 auto; accent-color: var(--ok); }
+    .series-swatch { flex: 0 0 auto; width: 12px; height: 3px; border-radius: 2px; background: var(--series-color); }
+
+    /* Main Plot Canvas & Empty State */
+    .chart-graphic {
+      position: relative;
+      height: clamp(390px, 56vh, 580px);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      padding: 14px 16px 8px;
+      box-shadow: var(--shadow-soft);
+    }
+    #chart { display: block; width: 100%; height: 100%; border-radius: 8px; }
+    .chart-message {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 10px;
+      padding: 28px;
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      color: var(--ink);
+      text-align: center;
+    }
+    .empty-flow-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--ok);
+      display: grid;
+      place-items: center;
+      margin-bottom: 4px;
+    }
+    .empty-flow-icon svg { width: 24px; height: 24px; }
+    .chart-message strong { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+    .chart-message p { max-width: min(100%, 40ch); color: var(--muted); overflow-wrap: anywhere; word-break: keep-all; font-size: 14px; line-height: 1.55; }
+    .chart-message .empty-cta { margin-top: 6px; }
+    .chart-message.is-error .empty-flow-icon { background: var(--danger-tint); color: var(--danger); }
+    .chart-message.is-error strong { color: var(--danger); }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      max-width: 280px;
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      box-shadow: var(--shadow-lift);
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .tooltip span { display: block; color: var(--muted); }
+    .tooltip dl { margin-top: 4px; }
+    .tooltip dl div { display: flex; align-items: baseline; gap: 7px; }
+    .tooltip dl dd { margin-left: auto; padding-left: 10px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .tooltip .series-swatch { align-self: center; }
+    figcaption { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+    /* Diagnostic Plots & Grids */
+    .analysis-empty {
+      padding: 18px 20px;
+      border-radius: var(--radius-card);
+      background: var(--sunken);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .lab canvas {
+      display: block;
+      width: 100%;
+      height: 220px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-soft);
+    }
+    .lab #fitted-plot { height: 260px; margin-block: 10px 14px; }
+    .lab #forecast-plot { height: 300px; margin-block: 12px 18px; }
+
+    /* Budu Hero Metric Strip (Model KPIs) */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px 20px;
+      padding: 18px 0 22px;
+      margin: 6px 0 18px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+    @media (max-width: 1020px) {
+      .metric-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .metric-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .metric-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .metric-value {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .metric-value.is-accent { color: var(--ok); }
+
+    /* Hairline Tables (Budu Ledger style) */
+    .lab-table {
+      max-height: 360px;
+      overflow: auto;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      background: transparent;
+      margin-top: 8px;
+    }
+    .lab table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .lab th, .lab td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .lab th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg);
+    }
+    .lab tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+    .lab tbody tr:last-child td { border-bottom: 0; }
+    .lab th:first-child, .lab td:first-child { text-align: left; }
+    .lab td.is-minimum {
+      color: var(--ok);
+      background: var(--ok-tint);
+      font-weight: 600;
+    }
+    .lab td .link { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Math & Model Formula */
+    .model-equation {
+      margin: 14px 0 18px;
+      padding: 18px 20px;
+      border-radius: var(--radius-card);
+      background: var(--sunken);
+    }
+    .model-equation strong { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .model-equation p:last-child { margin-bottom: 0; }
+    .math-display {
+      margin: 12px 0;
+      padding: 16px 20px;
+      border: 1px solid var(--hairline);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: "Cambria Math", "Times New Roman", "HCR Batang", "Batang", "AppleMyungjo", Georgia, serif;
+      font-size: 20px;
+      line-height: 1.75;
+      text-align: center;
+      overflow-x: auto;
+      font-variant-numeric: lining-nums;
+    }
+    .math-display var, .math-inline var { font-style: italic; font-family: "Cambria Math", "Times New Roman", Georgia, serif; }
+    .math-display sub, .math-display sup, .math-inline sub, .math-inline sup { font-size: .72em; line-height: 0; position: relative; vertical-align: baseline; }
+    .math-display sub, .math-inline sub { bottom: -.24em; }
+    .math-display sup, .math-inline sup { top: -.45em; }
+    .math-op { padding: 0 .28em; font-style: normal; }
+    .math-thin { padding-left: .14em; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: -.38em .18em -.32em; }
+    .math-sum-top, .math-sum-bot { font-size: .58em; line-height: 1.15; }
+    .math-sum-sym { font-size: 1.38em; line-height: .9; font-style: normal; }
+    .math-inline { font-family: "Cambria Math", "Times New Roman", "HCR Batang", "Batang", Georgia, serif; font-size: 1.04em; color: var(--ink); }
+
+    /* ADF Verdicts (Budu Semantic Tints) */
+    .unitroot-verdict {
+      margin: 14px 0;
+      padding: 16px 18px;
+      border-radius: var(--radius-card);
+      background: var(--sunken);
+      border: 1px solid var(--hairline);
+    }
+    .unitroot-verdict.is-stationary {
+      border-color: color-mix(in srgb, var(--ok) 28%, transparent);
+      background: var(--ok-tint);
+    }
+    .unitroot-verdict.is-stationary strong { color: var(--ok); }
+    .unitroot-verdict.is-nonstationary {
+      border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+      background: var(--danger-tint);
+    }
+    .unitroot-verdict.is-nonstationary strong { color: var(--danger); }
+    .unitroot-verdict.unitroot-recommend {
+      border-color: var(--hairline);
+      background: var(--sunken);
+    }
+    .recommend-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+    .unitroot-verdict strong { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .unitroot-verdict p { color: var(--ink-soft); }
+    .unitroot-verdict p:last-child { margin-bottom: 0; }
+    .lab td.is-rejected { color: var(--ok); background: var(--ok-tint); font-weight: 600; }
+    .lab td.is-not-rejected { color: var(--muted); }
+    .adf-stats-table th:nth-child(2), .adf-stats-table td:nth-child(2) { text-align: left; }
+    .adf-note { font-size: 12px; }
+
+    /* ── Responsive Tablet / Mobile (< 900px) ── */
+    @media (max-width: 900px) {
+      html, body { height: auto; min-height: 100%; }
+      .app-shell {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .budu-rail {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        flex: 0 0 auto;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+        gap: 8px;
+      }
+      .rail-brand { margin-bottom: 0; width: 32px; height: 32px; }
+      .rail-spacer { display: none; }
+      .rail-utils { flex-direction: row; order: 2; }
+      .dashboard-tabs {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        padding-top: 6px;
+        border-top: 1px solid var(--hairline);
+      }
+      .dashboard-tabs .rail-btn {
+        width: 100%;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 8px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .dashboard-tabs .rail-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+      .rail-btn[aria-selected="true"]::before { display: none; }
+      .rail-tip { display: none; }
+      .rail-label { display: inline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      .budu-inspector {
+        width: 100%;
+        flex: 0 0 auto;
+        height: auto;
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+        padding: 16px 16px 18px;
+        gap: 14px;
+      }
+      .inspector-footer { display: none; }
+      .budu-main {
+        height: auto;
+        overflow: visible;
+        padding: 20px 16px 40px;
+      }
+      .context-bar { padding-bottom: 14px; margin-bottom: 18px; }
+      .chart-graphic { height: 320px; padding: 10px 10px 6px; }
+      .lab-form select, .lab-form input { height: 40px; }
+      .lab-form .button-primary, .lab-form .link { height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="dropzone">
+    <!-- 1. Left 64px Icon Rail (Budu WindowHome style) -->
+    <nav class="budu-rail" aria-label="주 탐색">
+      <div class="rail-brand" title="시계열 분석 · TimeSeries">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3.5 16.5 C6.5 15.8, 7.8 9.2, 11.2 11.6 C14 13.6, 15.8 8.2, 19.5 6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="19.5" cy="6.8" r="2.2" fill="var(--ok)"/>
+        </svg>
+        <h1 class="sr-only">시계열 분석 대시보드</h1>
+      </div>
+
+      <div class="dashboard-tabs" role="tablist" aria-label="시계열 분석 도구" aria-orientation="vertical">
+        <button type="button" class="rail-btn" role="tab" id="tab-plot" aria-controls="panel-plot" aria-selected="true" aria-label="Plot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span class="rail-label">Plot</span>
+          <span class="rail-tip" aria-hidden="true">Plot · 추이 그래프</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" id="tab-correlation" aria-controls="panel-correlation" aria-selected="false" tabindex="-1" aria-label="SACF / SPACF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><path d="M7 12V6"/><path d="M11 12v5"/><path d="M15 12V8"/><path d="M19 12v3"/></svg>
+          <span class="rail-label">SACF</span>
+          <span class="rail-tip" aria-hidden="true">SACF / SPACF</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" id="tab-unitroot" aria-controls="panel-unitroot" aria-selected="false" tabindex="-1" aria-label="단위근 검정">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span class="rail-label">단위근</span>
+          <span class="rail-tip" aria-hidden="true">단위근 검정 (ADF)</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" id="tab-model" aria-controls="panel-model" aria-selected="false" tabindex="-1" aria-label="모형 식별">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="11" cy="18" r="2" fill="var(--bg)"/></svg>
+          <span class="rail-label">모형 식별</span>
+          <span class="rail-tip" aria-hidden="true">모형 식별 (ARIMA)</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" id="tab-residuals" aria-controls="panel-residuals" aria-selected="false" tabindex="-1" aria-label="잔차 진단">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span class="rail-label">잔차 진단</span>
+          <span class="rail-tip" aria-hidden="true">잔차 진단</span>
+        </button>
+        <button type="button" class="rail-btn" role="tab" id="tab-forecast" aria-controls="panel-forecast" aria-selected="false" tabindex="-1" aria-label="예측">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <span class="rail-label">예측</span>
+          <span class="rail-tip" aria-hidden="true">예측</span>
+        </button>
+      </div>
+
+      <div class="rail-spacer"></div>
+
+      <div class="rail-utils">
+        <button type="button" class="rail-btn" id="rail-open" aria-label="파일 열기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <span class="rail-tip" aria-hidden="true">파일 열기</span>
+        </button>
+        <button type="button" class="rail-btn" id="toggle-inspector" aria-label="분석 설정 패널 접기" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+          <span class="rail-tip" aria-hidden="true">분석 설정 패널</span>
+        </button>
+        <button type="button" class="rail-btn" id="toggle-theme" aria-label="테마 전환">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span class="rail-tip" id="theme-tip" aria-hidden="true">다크 모드</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 2. Collapsible Sunken Inspector (Budu Library / RailPage style) -->
+    <aside class="budu-inspector" id="arima" aria-labelledby="arima-title">
+      <div class="inspector-section" aria-label="데이터">
+        <div class="inspector-head">
+          <span class="eyebrow">데이터</span>
+          <button type="button" class="icon-btn" id="collapse-inspector" aria-label="설정 패널 닫기" title="설정 패널 닫기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+          </button>
+        </div>
+        <button class="button-primary" id="choose" type="button" aria-describedby="file-format">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          파일 열기
+        </button>
+        <span id="file-format" class="sr-only">CSV 또는 TXT 파일 선택 또는 드래그 앤 드롭</span>
+        <input id="file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+        <dl class="file-facts" aria-label="불러온 데이터" aria-live="polite">
+          <div class="fact-pair"><dt>파일</dt><dd id="filename">—</dd></div>
+          <div class="fact-pair"><dt id="count-label">관측값</dt><dd id="count">—</dd></div>
+        </dl>
+      </div>
+
+      <div class="inspector-section">
+        <span class="eyebrow" id="arima-title">분석 설정</span>
+        <div class="inspector-fields">
+          <label class="inspector-field" id="chart-mode" hidden>
+            <span>그래프 기준</span>
+            <select id="mode"><option value="periods">월별 추이</option><option value="columns">열별 비교</option></select>
+          </label>
+          <label class="inspector-field">
+            <span>분석할 시계열</span>
+            <select id="arima-series"></select>
+          </label>
+          <div class="order-triple">
+            <label class="inspector-field">
+              <span>차분 d</span>
+              <input id="arima-d" type="number" min="0" max="2" value="0" required>
+            </label>
+            <label class="inspector-field">
+              <span>계절 D</span>
+              <input id="arima-D" type="number" min="0" max="2" value="0" required>
+            </label>
+            <label class="inspector-field">
+              <span>주기 s</span>
+              <input id="arima-s" type="number" min="2" max="52" value="12" required>
+            </label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-row-text">
+              <span id="arima-mean-label">평균 μ 포함</span>
+              <span class="switch-state-text" id="arima-mean-state">포함 (ON)</span>
+            </div>
+            <button type="button" class="budu-switch" id="arima-mean" role="switch" aria-checked="true" aria-labelledby="arima-mean-label">ON</button>
+          </div>
+        </div>
+        <p class="inspector-status" id="arima-status" role="status"></p>
+        <p class="inspector-selection" id="arima-selection" role="status" hidden></p>
+      </div>
+
+      <div class="inspector-section sidebar-model-box" id="sidebar-model-box" hidden>
+        <div class="sidebar-model-head">
+          <span class="eyebrow">현재 모형</span>
+          <span class="tag tag-ok">적합됨</span>
+        </div>
+        <div class="sidebar-model-name" id="sidebar-model-name">—</div>
+        <div class="sidebar-model-meta" id="sidebar-model-meta"></div>
+      </div>
+
+      <footer class="inspector-footer">오프라인 사용 가능 · 파일은 이 브라우저에서만 처리됩니다.</footer>
+    </aside>
+
+    <!-- 3. Main Content Canvas (Budu Flat Ledger Workspace) -->
+    <main class="budu-main">
+      <div class="main-inner">
+        <div class="context-bar" aria-label="현재 분석 컨텍스트">
+          <div class="context-facts">
+            <span class="status-dot" id="eyebrow-dot" aria-hidden="true"></span>
+            <span class="strong" id="eyebrow-file">파일 미선택</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span id="eyebrow-series" class="num">시계열 대기</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span id="eyebrow-model" class="num">모형 미적합</span>
+          </div>
+          <div class="context-actions">
+            <button type="button" class="ghost-btn" id="reopen-inspector" hidden>설정 열기</button>
+          </div>
+        </div>
+
+        <!-- Panel 1: Plot -->
+        <section class="dashboard-panel" id="panel-plot" role="tabpanel" aria-labelledby="tab-plot" tabindex="0">
+          <figure class="chart-card" aria-labelledby="chart-title">
+            <div class="page-head">
+              <div class="page-head-copy">
+                <h2 id="chart-title">관측값 추이</h2>
+                <p class="page-sub" id="plot-subtitle">원자료와 일반·계절 차분 추이를 한눈에 비교합니다.</p>
+              </div>
+              <div class="plot-switches" id="plot-controls" hidden>
+                <div class="plot-switch" id="plot-switch" role="group" aria-label="그래프에 표시할 일반 차분 차수">
+                  <button type="button" data-plot-order="0" aria-pressed="true">원자료</button>
+                  <button type="button" data-plot-order="1" aria-pressed="false">1차 차분</button>
+                  <button type="button" data-plot-order="2" aria-pressed="false">2차 차분</button>
+                </div>
+                <div class="plot-switch" id="plot-seasonal-switch" role="group" aria-label="그래프에 표시할 계절 차분">
+                  <button type="button" data-plot-seasonal="0" aria-pressed="true">계절 없음</button>
+                  <button type="button" data-plot-seasonal="1" aria-pressed="false" id="plot-seasonal-1">계절차분 (s=12)</button>
+                </div>
+              </div>
+            </div>
+            <div class="series-controls" id="series-controls" hidden>
+              <div class="series-toolbar">
+                <p id="series-count" aria-live="polite"></p>
+                <button class="link" id="show-all" type="button">모두 표시</button>
+                <button class="link" id="hide-all" type="button">모두 숨기기</button>
+              </div>
+              <div class="legend" id="legend" role="group" aria-label="그래프에 표시할 항목"></div>
+              <p class="data-note" id="data-note" hidden></p>
+            </div>
+            <div class="chart-graphic" id="chart-graphic">
+              <canvas id="chart" tabindex="0" aria-label="관측값 추이 선그래프" aria-describedby="chart-help"></canvas>
+              <div class="tooltip" id="tooltip" aria-hidden="true" hidden><span id="point-order"></span><dl id="point-values"></dl><span id="point-more"></span></div>
+              <div class="chart-message" id="chart-message" role="status" hidden>
+                <div class="empty-flow-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                </div>
+                <strong id="message-title"></strong>
+                <p id="message-detail"></p>
+                <button type="button" class="button-primary empty-cta" id="empty-choose">파일 선택하기</button>
+              </div>
+              <span class="sr-only" id="point-announcement" aria-live="polite"></span>
+            </div>
+            <figcaption id="chart-help">점을 가리키거나 그래프에 초점을 두고 방향키를 눌러 값을 확인할 수 있어요.</figcaption>
+          </figure>
+        </section>
+
+        <!-- Panel 2: SACF / SPACF -->
+        <section class="lab dashboard-panel" id="panel-correlation" role="tabpanel" aria-labelledby="tab-correlation" tabindex="0" hidden>
+          <div class="page-head">
+            <div class="page-head-copy">
+              <h2 id="identification-title">SACF / SPACF</h2>
+              <p class="page-sub">표본 자기상관과 편자기상관으로 비계절·계절 차수 후보를 탐색합니다.</p>
+            </div>
+          </div>
+          <p id="correlation-empty" class="analysis-empty" hidden>왼쪽 분석 설정에서 결측값이 없는 시계열과 차분 차수를 선택하세요.</p>
+          <div id="identification" hidden>
+            <div class="lab-form">
+              <label>최대 시차<input id="id-max-lag" type="number" min="1" max="120" placeholder="자동"></label>
+              <button class="link" id="id-lag-3s" type="button">3주기 (36)</button>
+              <button class="link" id="id-lag-4s" type="button">4주기 (48)</button>
+              <button class="link" id="id-lag-auto" type="button">기본 시차</button>
+            </div>
+            <p id="id-corr-note">빨간 막대는 95% 신뢰한계(점선)를 벗어난 시차이고, 초록 막대는 한계 안에 있는 시차입니다.</p>
+            <div class="lab-grid"><canvas id="id-acf" role="img" aria-label="표본 자기상관 SACF"></canvas><canvas id="id-pacf" role="img" aria-label="표본 편자기상관 SPACF"></canvas></div>
+          </div>
+        </section>
+
+        <!-- Panel 3: Unit Root (ADF) -->
+        <section class="lab dashboard-panel" id="panel-unitroot" role="tabpanel" aria-labelledby="tab-unitroot" tabindex="0" hidden>
+          <div class="page-head">
+            <div class="page-head-copy">
+              <h2 id="unitroot-title">단위근 검정 (ADF)</h2>
+              <p class="page-sub">원자료·일반 차분·계절차분 계열의 단위근 존재 여부를 Dickey–Fuller 임계값으로 검정합니다.</p>
+            </div>
+          </div>
+          <p id="unitroot-empty" class="analysis-empty">왼쪽 분석 설정에서 결측값이 없는 시계열을 선택하세요.</p>
+          <div id="unitroot-results" hidden>
+            <div class="lab-form">
+              <label>검정 대상<select id="adf-diff"><option value="0">원자료 (Xₜ)</option><option value="1">1차 차분 (ΔXₜ)</option><option value="2">2차 차분 (Δ²Xₜ)</option></select></label>
+              <label>계절차분<select id="adf-seasonal"><option value="0">없음 (D=0)</option><option value="1" id="adf-seasonal-opt1">계절차분 (Δ₁₂)</option></select></label>
+              <div class="adf-switch-group">
+                <span id="adf-type-label">검정 모형</span>
+                <div class="plot-switch" id="adf-type-switch" role="group" aria-labelledby="adf-type-label">
+                  <button type="button" data-adf-type="none" aria-pressed="false" title="상수항·추세 없음">none</button>
+                  <button type="button" data-adf-type="drift" aria-pressed="false" title="상수항만 포함">drift</button>
+                  <button type="button" data-adf-type="trend" aria-pressed="true" title="추세 + 상수항 포함">trend</button>
+                </div>
+              </div>
+              <label>추가 시차 k<input id="adf-lags" type="number" min="0" max="24" value="0" required></label>
+              <button class="link" id="adf-auto-aic" type="button">AIC 시차 선택</button>
+              <button class="link" id="adf-auto-bic" type="button">BIC 시차 선택</button>
+            </div>
+            <p id="adf-status" role="status" hidden></p>
+            <div id="adf-output" hidden>
+              <div class="model-equation" role="group" aria-labelledby="adf-equation-title">
+                <strong id="adf-equation-title">ADF 회귀 모형</strong>
+                <div class="math-display" id="adf-equation"></div>
+                <p id="adf-hypothesis"></p>
+              </div>
+              <div class="unitroot-verdict unitroot-recommend" id="adf-recommend" role="status" hidden>
+                <div class="recommend-header">
+                  <strong id="adf-recommend-title"></strong>
+                  <button type="button" class="link" id="adf-apply-recommend" hidden></button>
+                </div>
+                <p id="adf-recommend-detail"></p>
+              </div>
+              <div class="unitroot-verdict" id="adf-verdict" role="status">
+                <strong id="adf-verdict-title"></strong>
+                <p id="adf-verdict-detail"></p>
+                <p class="adf-note" id="adf-kpss-note"></p>
+              </div>
+              <h3>검정 통계량 및 Dickey–Fuller 임계값</h3>
+              <p class="adf-note">단위근 판단에는 회귀계수표의 일반 t 검정 p값이 아니라 아래 tau 전용 임계값을 사용합니다.</p>
+              <div class="lab-table adf-stats-table">
+                <table>
+                  <thead><tr><th>통계량</th><th>검정 가설</th><th>통계량 값</th><th>1%</th><th>5%</th><th>10%</th><th>판정</th></tr></thead>
+                  <tbody id="adf-stats-body"></tbody>
+                </table>
+              </div>
+              <h3>ADF 회귀 잔차 SACF / SPACF</h3>
+              <p id="adf-residual-note"></p>
+              <div class="lab-grid"><canvas id="adf-acf" role="img" aria-label="ADF 회귀 잔차 SACF"></canvas><canvas id="adf-pacf" role="img" aria-label="ADF 회귀 잔차 SPACF"></canvas></div>
+              <h3>ADF 회귀 추정 결과</h3>
+              <p id="adf-reg-summary"></p>
+              <div class="lab-table">
+                <table>
+                  <thead><tr><th>변수</th><th>추정값</th><th>표준오차</th><th>t 통계량</th></tr></thead>
+                  <tbody id="adf-coef-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 4: Model Identification & Fit -->
+        <section class="lab dashboard-panel" id="panel-model" role="tabpanel" aria-labelledby="tab-model" tabindex="0" hidden>
+          <div class="page-head">
+            <div class="page-head-copy">
+              <h2>모형 식별</h2>
+              <p class="page-sub">비계절·계절 ARIMA 차수를 지정해 최대우도 추정하고 후보 모형의 정보기준을 비교합니다.</p>
+            </div>
+          </div>
+          <form class="lab-form" id="arima-form">
+            <label>자기회귀 p (φ)<input id="arima-p" type="number" min="0" max="3" value="0" required></label>
+            <label>이동평균 q (θ)<input id="arima-q" type="number" min="0" max="3" value="0" required></label>
+            <label>계절 AR P (Φ)<input id="arima-P" type="number" min="0" max="2" value="0" required></label>
+            <label>계절 MA Q (Θ)<input id="arima-Q" type="number" min="0" max="2" value="0" required></label>
+            <button class="button-primary" id="arima-fit" type="submit">모형 적합</button>
+            <button class="link" id="arima-auto" type="button">자동 추천·적합</button>
+            <button class="link" id="arima-compare" type="button">p·q 0~3 비교</button>
+          </form>
+          <div id="comparison" hidden>
+            <h3>후보 모형 비교</h3><p id="comparison-summary"></p>
+            <div class="lab-table"><table><thead><tr><th>ARIMA</th><th>AIC</th><th>AICc</th><th>BIC</th><th>선택</th></tr></thead><tbody id="comparison-body"></tbody></table></div>
+          </div>
+          <div id="arima-results" hidden>
+            <h3 id="fit-title">모수 추정</h3>
+            <div class="metric-strip" id="fit-metrics" aria-label="모형 요약 지표">
+              <div class="metric-item"><span class="metric-label">AICc</span><span class="metric-value is-accent" id="metric-aicc">—</span></div>
+              <div class="metric-item"><span class="metric-label">AIC</span><span class="metric-value" id="metric-aic">—</span></div>
+              <div class="metric-item"><span class="metric-label">BIC</span><span class="metric-value" id="metric-bic">—</span></div>
+              <div class="metric-item"><span class="metric-label">로그우도</span><span class="metric-value" id="metric-ll">—</span></div>
+              <div class="metric-item"><span class="metric-label">혁신 분산 σ²</span><span class="metric-value" id="metric-sigma2">—</span></div>
+              <div class="metric-item"><span class="metric-label">적합 RMSE</span><span class="metric-value" id="metric-rmse">—</span></div>
+            </div>
+            <p id="fit-summary" class="sr-only"></p>
+            <div class="model-equation" role="group" aria-labelledby="model-equation-title">
+              <strong id="model-equation-title">적합된 모형식</strong>
+              <p id="model-transform"></p>
+              <div class="math-display" id="model-equation"></div>
+              <p id="model-equation-note"></p>
+            </div>
+            <div class="lab-table" id="coefficients"><table><thead><tr><th>모수</th><th>추정값</th><th>표준오차</th></tr></thead><tbody id="coefficient-body"></tbody></table></div>
+            <h3>적합값 비교</h3>
+            <p id="fitted-note"></p>
+            <canvas id="fitted-plot" role="img" aria-label="관측값과 적합값 비교"></canvas>
+          </div>
+        </section>
+
+        <!-- Panel 5: Residual Diagnostics -->
+        <section class="lab dashboard-panel" id="panel-residuals" role="tabpanel" aria-labelledby="tab-residuals" tabindex="0" hidden>
+          <div class="page-head">
+            <div class="page-head-copy">
+              <h2>잔차 진단</h2>
+              <p class="page-sub">적합 모형의 표준화 잔차가 백색잡음인지 Ljung–Box 검정과 자기상관으로 확인합니다.</p>
+            </div>
+          </div>
+          <p class="analysis-empty" id="residuals-empty">잔차를 확인하려면 <button type="button" class="link-inline" data-open-model>모형 식별</button>에서 모형을 적합하세요.</p>
+          <div id="residuals-results" hidden>
+            <div class="lab-form"><label>잔차 검정 시차<input id="arima-lag" type="number" min="1" value="10" required></label></div>
+            <p id="ljung-summary"></p>
+            <div class="lab-grid"><canvas id="res-path" role="img" aria-label="잔차 시계열"></canvas><canvas id="res-acf" role="img" aria-label="잔차 ACF"></canvas><canvas id="res-pacf" role="img" aria-label="잔차 PACF"></canvas></div>
+          </div>
+        </section>
+
+        <!-- Panel 6: Forecast -->
+        <section class="lab dashboard-panel" id="panel-forecast" role="tabpanel" aria-labelledby="tab-forecast" tabindex="0" hidden>
+          <div class="page-head">
+            <div class="page-head-copy">
+              <h2>예측</h2>
+              <p class="page-sub">일반·계절 차분을 상태공간으로 복원해 다단계 점예측과 신뢰구간을 계산합니다.</p>
+            </div>
+          </div>
+          <p class="analysis-empty" id="forecast-empty">예측을 보려면 <button type="button" class="link-inline" data-open-model>모형 식별</button>에서 모형을 적합하세요.</p>
+          <div id="forecast-results" hidden>
+            <div class="lab-form">
+              <label>예측 시점 수<input id="arima-h" type="number" min="1" max="100" value="8" required></label>
+              <label>예측구간<select id="arima-level"><option value="95">95%</option><option value="80">80%</option><option value="99">99%</option></select></label>
+            </div>
+            <p id="forecast-note"></p>
+            <canvas id="forecast-plot" role="img" aria-label="원자료, 점예측, 예측구간"></canvas>
+            <div class="lab-table"><table><thead><tr><th>시점</th><th>점예측</th><th>하한</th><th>상한</th></tr></thead><tbody id="forecast-body"></tbody></table></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    "use strict";
+
+    const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+    const groupedNumberPattern = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+    const headerNames = new Set(["value", "값", "관측값"]);
+    const dateNames = /^(?:date|time|datetime|timestamp|year|month|연도|연월|월|날짜|일자|시간|시점|(?:기준|집계)\s*(?:연월|일자|일|월))$/i;
+    const datePattern = /^\d{4}[-/.]\d{1,2}(?:[-/.]\d{1,2})?(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+    const monthHeader = /^(\d{4})[-/.](0?[1-9]|1[0-2])(?:\s*\(([^()]+)\))?$/;
+    const seriesColors = ["#03B26C", "#4B6B8A", "#F04452", "#B07D3B", "#855A8E", "#2C8A8A", "#C46238", "#5E7B52", "#9A4A63", "#5F6B7A", "#8A6D3B", "#6D5B97"];
+    const formatCount = new Intl.NumberFormat("ko-KR");
+    const byId = (id) => document.getElementById(id);
+    const input = byId("file");
+    const dropzone = byId("dropzone");
+    const canvas = byId("chart");
+    const graphic = byId("chart-graphic");
+    const context = canvas.getContext("2d");
+    const tooltip = byId("tooltip");
+    const chartMessage = byId("chart-message");
+    const pointAnnouncement = byId("point-announcement");
+    const legend = byId("legend");
+    const mode = byId("mode");
+    let views = null;
+    let view = null;
+    let plotData = null;
+    let plotOrder = 0;
+    let plotSeasonal = 0;
+    let activePoint = -1;
+    let loadVersion = 0;
+    let plot = null;
+    const toSubscript = (num) => String(num).replace(/\d/g, (digit) => "₀₁₂₃₄₅₆₇₈₉"[digit]);
+
+    function readRows(text) {
+      const source = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+      const firstRecord = /^(?:"(?:[^"]|"")*"|[^"\n])*/.exec(source.trimStart())[0];
+      const separators = firstRecord.replace(/"(?:[^"]|"")*"/g, "");
+      const delimiter = [",", "\t", ";"].find((character) => separators.includes(character)) ?? ",";
+      const rows = [];
+      let row = [];
+      let field = "";
+      let line = 1;
+      let rowLine = 1;
+      let quoted = false;
+      let closedQuote = false;
+
+      for (let index = 0; index <= source.length; index++) {
+        const character = source[index] ?? "\n";
+        if (quoted) {
+          if (character === '"' && source[index + 1] === '"') {
+            field += '"';
+            index++;
+          } else if (character === '"') {
+            quoted = false;
+            closedQuote = true;
+          } else {
+            field += character;
+            if (character === "\n") line++;
+          }
+        } else if (character === delimiter || character === "\n") {
+          row.push(field.trim());
+          field = "";
+          closedQuote = false;
+          if (character === "\n") {
+            rows.push({ cells: row, line: rowLine });
+            row = [];
+            rowLine = ++line;
+          }
+        } else if (character === '"' && !closedQuote && !field.trim()) {
+          field = "";
+          quoted = true;
+        } else if (character === '"' || (closedQuote && character.trim())) {
+          throw new Error(`${line}번째 줄의 따옴표 형식을 확인하세요.`);
+        } else {
+          field += character;
+        }
+      }
+      if (quoted) throw new Error(`${rowLine}번째 줄에 닫는 따옴표가 없습니다.`);
+      const blank = ({ cells }) => cells.length === 1 && cells[0] === "";
+      while (rows.length && blank(rows.at(-1))) rows.pop();
+      const start = rows.findIndex((record) => !blank(record));
+      if (start === -1) throw new Error("파일에 관측값이 없습니다.");
+      return rows.slice(start);
+    }
+
+    function unpackRSeries(text) {
+      // R write.table() can prefix a single column with quoted row numbers.
+      const [header, ...rows] = text.trim().split(/\r\n|\n|\r/);
+      if (!/^"[^"\s]+"$/.test(header) || !rows.length) return text;
+      const cells = rows.map((row) => /^"(\d+)"[ \t]+([^\s,;]+)\s*$/.exec(row));
+      if (!cells.every((cell, index) => cell && Number(cell[1]) === index + 1 && numericCell(cell[2]))) return text;
+      return `value\n${cells.map((cell) => cell[2]).join("\n")}`;
+    }
+
+    function numericCell(label) {
+      const number = groupedNumberPattern.test(label) ? label.replaceAll(",", "") : label;
+      if (!numberPattern.test(number)) return null;
+      const value = Number(number);
+      return Number.isFinite(value) ? { value, label } : null;
+    }
+
+    function chartSeries(items, visibleCount = items.length) {
+      return items.map((item, index) => ({
+        ...item,
+        color: seriesColors[index] ?? `hsl(${((index * 137.508) % 360).toFixed(2)} 66% ${index % 2 ? 35 : 48}%)`,
+        visible: index < visibleCount,
+      }));
+    }
+
+    function parseSeries(text) {
+      const records = readRows(text);
+      const first = records[0].cells;
+      const singleColumn = first.length === 1;
+      const next = records[1]?.cells;
+      const hasHeader = singleColumn
+        ? headerNames.has(first[0].toLowerCase())
+        : first.every((label, index) => !numericCell(label) && (
+          !datePattern.test(label) || (monthHeader.test(label) && numericCell(next?.[index] ?? ""))
+        ));
+      const rows = hasHeader ? records.slice(1) : records;
+      if (!rows.length) throw new Error("파일에 관측값이 없습니다.");
+
+      for (const { cells, line } of rows) {
+        if (cells.length === 1 && !cells[0]) throw new Error(`${line}번째 줄의 값이 비어 있습니다.`);
+        if (cells.length !== first.length) {
+          throw new Error(`${line}번째 줄의 열 개수는 ${cells.length}개입니다. 첫 줄의 ${first.length}개와 맞춰 주세요.`);
+        }
+      }
+
+      const columns = first.map((label, index) => {
+        const name = (hasHeader && label) || (singleColumn ? "관측값" : `${index + 1}열`);
+        const labels = rows.map(({ cells }) => cells[index]);
+        const populated = labels.filter(Boolean);
+        const date = populated.length > 0 && populated.every((cell) => datePattern.test(cell)
+          || (hasHeader && dateNames.test(name) && /^\d{4}(?:\d{2}(?:\d{2})?)?$/.test(cell)));
+        return { name, labels, date, values: labels.map(numericCell) };
+      });
+      const numericColumns = columns.filter((column) => !column.date && column.values.some(Boolean));
+      if (singleColumn || !numericColumns.length) {
+        if (singleColumn) {
+          const invalid = columns[0].values.findIndex((value) => !value);
+          if (invalid !== -1) throw new Error(`${rows[invalid].line}번째 줄에 숫자가 아닌 값이 있습니다.`);
+        }
+        if (!numericColumns.length) throw new Error("그래프로 그릴 숫자 열이 없습니다.");
+      }
+
+      const dateColumn = columns.find((column) => column.date);
+      const labelColumns = columns.filter((column) => !numericColumns.includes(column));
+      const rowLabel = (index) => labelColumns.map((column) => column.labels[index]).filter(Boolean).join(" · ");
+      const orderLabel = (index) => formatCount.format(index + 1);
+      const missing = numericColumns.reduce((count, column) => count + column.values.filter((value) => !value).length, 0);
+      const columnView = {
+        series: chartSeries(numericColumns),
+        xTitle: dateColumn?.name ?? (labelColumns.length ? labelColumns.map(({ name }) => name).join(" · ") : "관측 순서"),
+        xLabels: rows.map((_, index) => dateColumn?.labels[index] || rowLabel(index) || orderLabel(index)),
+        isTimeAxis: Boolean(dateColumn),
+        details: rows.map((_, index) => rowLabel(index) || `${orderLabel(index)}번째 관측`),
+        missing,
+      };
+      return {
+        columns: columnView,
+        periods: hasHeader ? monthlyView(numericColumns, rows, rowLabel, missing) : null,
+        rowCount: rows.length,
+        singleColumn,
+      };
+    }
+
+    function monthlyView(columns, rows, rowLabel, missing) {
+      const matches = columns.map(({ name }) => monthHeader.exec(name));
+      if (matches.some((match) => !match)) return null;
+      const months = new Set();
+      const groups = new Map();
+      for (const [index, [, year, month, group = ""]] of matches.entries()) {
+        const period = `${year}-${month.padStart(2, "0")}`;
+        months.add(period);
+        if (!groups.has(group)) groups.set(group, new Map());
+        const periods = groups.get(group);
+        if (periods.has(period)) return null;
+        periods.set(period, columns[index]);
+      }
+      if (months.size < 2) return null;
+
+      const xLabels = [...months];
+      const series = rows.flatMap((_, index) => [...groups].map(([group, periods]) => ({
+        name: [rowLabel(index) || `${index + 1}행`, group].filter(Boolean).join(" · "),
+        values: xLabels.map((month) => periods.get(month)?.values[index] ?? null),
+      }))).filter(({ values }) => values.some(Boolean));
+      const periodMissing = series.reduce((count, { values }) => count + values.filter((value) => !value).length, 0);
+      return {
+        series: chartSeries(series, Math.min(series.length, groups.size, 4)),
+        xLabels,
+        details: xLabels,
+        xTitle: "월",
+        isTimeAxis: true,
+        missing: periodMissing,
+      };
+    }
+
+    function syncContextBar() {
+      const hasFile = Boolean(view);
+      byId("eyebrow-dot").classList.toggle("is-ready", hasFile);
+      byId("eyebrow-file").textContent = hasFile ? byId("filename").textContent : "파일 미선택";
+      const series = view?.series[analysisSelect.selectedIndex];
+      byId("eyebrow-series").textContent = series
+        ? `${series.name} (${formatCount.format(series.values.length)}개)`
+        : "시계열 대기";
+      byId("eyebrow-model").textContent = fitted ? modelName(fitted) : (hasFile ? "모형 미적합" : "모형 대기");
+    }
+
+    function showMessage(title, detail, isError = false) {
+      views = null;
+      view = null;
+      plotData = null;
+      updateAnalysisSeries();
+      activePoint = -1;
+      plot = null;
+      tooltip.hidden = true;
+      pointAnnouncement.textContent = "";
+      byId("filename").textContent = "—";
+      byId("count-label").textContent = "관측값";
+      byId("count").textContent = "—";
+      canvas.hidden = true;
+      byId("series-controls").hidden = true;
+      byId("plot-controls").hidden = true;
+      byId("chart-mode").hidden = true;
+      byId("chart-help").hidden = true;
+      chartMessage.classList.toggle("is-error", isError);
+      chartMessage.hidden = false;
+      byId("empty-choose").hidden = title.includes("읽는 중");
+      byId("message-title").textContent = title;
+      byId("message-detail").textContent = detail;
+      byId("arima-status").textContent = `${title} · ${detail}`;
+      syncContextBar();
+    }
+
+    function showSeries(name, text) {
+      try {
+        views = parseSeries(text);
+      } catch (error) {
+        showMessage("데이터를 불러올 수 없어요", `${name} · ${error.message}`, true);
+        return;
+      }
+      byId("filename").textContent = name;
+      byId("count-label").textContent = views.singleColumn ? "관측값" : "데이터 행";
+      byId("count").textContent = `${formatCount.format(views.rowCount)}개`;
+      mode.value = views.periods ? "periods" : "columns";
+      plotOrder = 0;
+      plotSeasonal = 0;
+      byId("chart-mode").hidden = !views.periods;
+      switchView();
+      syncContextBar();
+    }
+
+    function switchView() {
+      view = views[mode.value];
+      updateAnalysisSeries();
+      const single = view.series.length === 1;
+      const items = view.series.map((series) => {
+        const item = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = series.visible;
+        checkbox.addEventListener("change", () => {
+          series.visible = checkbox.checked;
+          updateChart();
+        });
+        item.className = "legend-item";
+        item.style.setProperty("--series-color", single ? "var(--plot-ink)" : series.color);
+        const swatch = document.createElement("i");
+        swatch.className = "series-swatch";
+        swatch.setAttribute("aria-hidden", "true");
+        item.append(checkbox, swatch, series.name);
+        return item;
+      });
+      legend.replaceChildren(...items);
+      legend.scrollTop = 0;
+      byId("series-controls").hidden = false;
+      for (const id of ["show-all", "hide-all"]) byId(id).hidden = items.length < 2;
+      const dataNote = byId("data-note");
+      dataNote.hidden = view.missing === 0;
+      dataNote.textContent = `비어 있거나 숫자가 아닌 값 ${formatCount.format(view.missing)}개는 선을 끊어 표시합니다.`;
+      byId("plot-controls").hidden = false;
+      const plotPeriod = currentPeriod() ?? 12;
+      if (plotOrder + plotSeasonal * plotPeriod >= view.xLabels.length) {
+        plotOrder = 0;
+        plotSeasonal = 0;
+      }
+      updateChart();
+    }
+
+    function diffSeriesLabel(d, D, s) {
+      if (!d && !D) return "관측값";
+      if (!D) return `${d}차 차분`;
+      const sSub = toSubscript(s);
+      const sPart = D === 1 ? `계절차분 (Δ${sSub})` : `${D}차 계절차분 (Δ${sSub}²)`;
+      if (!d) return sPart;
+      return `${d}차 + 계절차분 (Δ${d === 2 ? "²" : ""}Δ${sSub}${D === 2 ? "²" : ""})`;
+    }
+
+    function updateChart() {
+      if (!view) return;
+      activePoint = -1;
+      plot = null;
+      tooltip.hidden = true;
+      pointAnnouncement.textContent = "";
+      const period = currentPeriod() ?? 12;
+      if (plotSeasonal && plotSeasonal * period >= view.xLabels.length) plotSeasonal = 0;
+      if (plotOrder + plotSeasonal * period >= view.xLabels.length) plotOrder = 0;
+      const drop = plotOrder + plotSeasonal * period;
+      const count = view.series.filter(({ visible }) => visible).length;
+      byId("series-count").textContent = `${formatCount.format(count)} / ${formatCount.format(view.series.length)}개 표시`;
+      const series = view.series.filter(({ visible }) => visible).map((line) => {
+        if (!plotOrder && !plotSeasonal) return line;
+        let values = line.values;
+        for (let step = 0; step < plotSeasonal; step++) {
+          values = values.slice(period).map((point, i) => {
+            if (!point || !values[i]) return null;
+            const value = point.value - values[i].value;
+            return Number.isFinite(value) ? { value, label: String(Number(value.toPrecision(12))) } : null;
+          });
+        }
+        for (let order = 0; order < plotOrder; order++) {
+          values = values.slice(1).map((point, i) => {
+            if (!point || !values[i]) return null;
+            const value = point.value - values[i].value;
+            return Number.isFinite(value) ? { value, label: String(Number(value.toPrecision(12))) } : null;
+          });
+        }
+        return { ...line, values };
+      }).filter(({ values }) => values.some(Boolean));
+      const yTitle = diffSeriesLabel(plotOrder, plotSeasonal, period);
+      const xLabels = view.xLabels.slice(drop);
+      const time = view.isTimeAxis ? timePositions(xLabels) : null;
+      plotData = { series, yTitle, xTitle: view.xTitle, xLabels, details: view.details.slice(drop), time };
+      for (const button of document.querySelectorAll("[data-plot-order]")) {
+        const order = Number(button.dataset.plotOrder);
+        button.disabled = order + plotSeasonal * period >= view.xLabels.length;
+        button.setAttribute("aria-pressed", String(order === plotOrder));
+      }
+      for (const button of document.querySelectorAll("[data-plot-seasonal]")) {
+        const sOrder = Number(button.dataset.plotSeasonal);
+        button.disabled = plotOrder + sOrder * period >= view.xLabels.length;
+        button.setAttribute("aria-pressed", String(sOrder === plotSeasonal));
+      }
+      byId("chart-title").textContent = (plotOrder || plotSeasonal) ? `관측값 추이 · ${yTitle}` : "관측값 추이";
+      canvas.setAttribute("aria-label", `가로축 ${view.xTitle}, 세로축 ${yTitle}`);
+      chartMessage.classList.remove("is-error");
+      chartMessage.hidden = series.length > 0;
+      byId("message-title").textContent = count ? "표시할 값이 없습니다" : "표시할 항목을 선택하세요";
+      byId("message-detail").textContent = count ? "차분을 계산할 연속 관측값이 필요합니다." : "범례에서 비교하고 싶은 항목을 선택할 수 있어요.";
+      canvas.hidden = series.length === 0;
+      byId("chart-help").hidden = canvas.hidden;
+      drawChart();
+    }
+
+    function toggleAll(visible) {
+      view.series.forEach((series) => { series.visible = visible; });
+      legend.querySelectorAll("input").forEach((checkbox) => { checkbox.checked = visible; });
+      updateChart();
+    }
+
+    async function readFile(file) {
+      const version = ++loadVersion;
+      if (!/\.(csv|txt)$/i.test(file.name)) {
+        showMessage("지원하지 않는 파일이에요", "CSV 또는 TXT 파일을 선택하세요.", true);
+        return;
+      }
+      showMessage("파일을 읽는 중이에요", file.name);
+      let text;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const bom = (bytes[0] << 8) | bytes[1];
+        if (bom === 0xfffe || bom === 0xfeff) {
+          text = new TextDecoder(bom === 0xfffe ? "utf-16le" : "utf-16be").decode(bytes);
+        } else {
+          try {
+            text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+          } catch {
+            text = new TextDecoder("euc-kr").decode(bytes);
+          }
+        }
+      } catch {
+        if (version === loadVersion) showMessage("파일을 읽을 수 없어요", `${file.name} 파일을 다시 선택하세요.`, true);
+        return;
+      }
+      if (version === loadVersion) showSeries(file.name, /\.txt$/i.test(file.name) ? unpackRSeries(text) : text);
+    }
+
+    function verticalScale(series, includeZero = false) {
+      let min = includeZero ? 0 : Infinity;
+      let max = includeZero ? 0 : -Infinity;
+      for (const { values } of series) {
+        for (const point of values) {
+          if (!point) continue;
+          min = Math.min(min, point.value);
+          max = Math.max(max, point.value);
+        }
+      }
+      // Normalize before subtracting so even opposite extremes stay finite.
+      const magnitude = Math.max(Math.abs(min), Math.abs(max));
+      const factor = magnitude === 0 ? 1 : 10 ** Math.floor(Math.log10(magnitude)) || Number.MIN_VALUE;
+      let low = min / factor;
+      let high = max / factor;
+      if (high - low < 1e-12) {
+        const padding = Math.max(Math.abs(low) * .08, 1e-12, magnitude === 0 ? 1 : 0);
+        low -= padding;
+        high += padding;
+      }
+      const target = (high - low) / 4;
+      const unit = 10 ** Math.floor(Math.log10(target));
+      const step = [1, 2, 2.5, 5, 10].find((size) => size * unit >= target) * unit;
+      const startTick = Math.floor(low / step);
+      const endTick = Math.ceil(high / step);
+      return { factor, step, startTick, endTick };
+    }
+
+    function tickLabel(tick, { factor, step }) {
+      if (tick === 0) return "0";
+      const scaled = tick * step;
+      const value = scaled * factor;
+      if (Number.isFinite(value) && Math.abs(value) >= .001 && Math.abs(value) < 1e12) {
+        const rounded = Number(value.toPrecision(12));
+        return Number.isInteger(rounded) ? formatCount.format(rounded) : String(rounded);
+      }
+      const [coefficient, exponent] = factor.toExponential().split("e");
+      return `${Number((scaled * Number(coefficient)).toPrecision(6))}e${exponent}`;
+    }
+
+    function timePositions(labels) {
+      if (labels.length < 2) return null;
+      const months = labels.map((label) => /^(\d{4})[-/.]?(0?[1-9]|1[0-2])$/.exec(label));
+      const years = labels.every((label) => /^\d{4}$/.test(label));
+      const coordinates = years ? labels.map(Number) : months.every(Boolean)
+        ? months.map(([, year, month]) => Number(year) * 12 + Number(month))
+        : labels.map((label) => {
+          const match = /^(\d{4})(?:[-/.](\d{1,2})[-/.](\d{1,2})|(\d{2})(\d{2}))(?:[T ](.+))?$/.exec(label);
+          if (!match) return NaN;
+          const [, year, separatedMonth, separatedDay, compactMonth, compactDay, clock] = match;
+          const month = (separatedMonth ?? compactMonth).padStart(2, "0");
+          const day = (separatedDay ?? compactDay).padStart(2, "0");
+          const isoDay = `${year}-${month}-${day}`;
+          const midnight = Date.parse(`${isoDay}T00:00:00Z`);
+          if (!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== isoDay) return NaN;
+          if (!clock) return midnight;
+          const zone = /(?:Z|[+-]\d{2}:?\d{2})$/.test(clock) ? "" : "Z";
+          return Date.parse(`${isoDay}T${clock}${zone}`);
+        });
+      const span = coordinates.at(-1) - coordinates[0];
+      if (!span || !coordinates.every(Number.isFinite)) return null;
+      const positions = coordinates.map((value, index) => index ? (value - coordinates[0]) / span : 0);
+      return positions.every((value, i) => !i || value > positions[i - 1]) ? positions : null;
+    }
+
+    function observationTicks(length, toX, labelWidth) {
+      if (length === 1) return [0];
+      const spacing = Math.max(42, labelWidth + 12);
+      const last = length - 1;
+      const right = toX(last);
+      const indices = [0];
+      for (let index = 1; index < last; index++) {
+        const x = toX(index);
+        if (x > right - spacing) break;
+        if (x >= toX(indices.at(-1)) + spacing) indices.push(index);
+      }
+      if (right - toX(indices.at(-1)) >= spacing) indices.push(last);
+      return indices;
+    }
+
+    function nearestObservation(x, toX, length) {
+      let low = 0;
+      let high = length - 1;
+      while (high - low > 1) {
+        const middle = Math.floor((low + high) / 2);
+        if (toX(middle) < x) low = middle;
+        else high = middle;
+      }
+      return Math.abs(toX(high) - x) < Math.abs(toX(low) - x) ? high : low;
+    }
+
+    function drawChart() {
+      if (!plotData || canvas.hidden) return;
+      const series = plotData.series;
+      const { width, height } = graphic.getBoundingClientRect();
+      if (!width || !height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const isDiffPlot = plotOrder > 0 || plotSeasonal > 0;
+      const scale = verticalScale(series, isDiffPlot);
+      const { factor, step, startTick, endTick } = scale;
+      const ticks = Array.from({ length: endTick - startTick + 1 }, (_, index) => startTick + index);
+      const font = getComputedStyle(document.body).fontFamily;
+      const tone = plotTones();
+      context.font = `12px ${font}`;
+      const labelWidth = plotData.xLabels.reduce((max, label) => Math.max(max, context.measureText(label).width), 0);
+      const tickWidth = Math.min(labelWidth, width * .24, 130);
+      const left = Math.max(36, tickWidth / 2 + 4, Math.ceil(Math.max(...ticks.map((tick) => context.measureText(tickLabel(tick, scale)).width))) + 14);
+      const right = width - Math.max(23, tickWidth / 2 + 4);
+      const top = 44;
+      const bottom = height - 63;
+      const span = right - left;
+      const length = plotData.xLabels.length;
+      const toX = (index) => left + span * (plotData.time?.[index] ?? (length === 1 ? .5 : index / (length - 1)));
+      const toY = (scaled) => bottom - (scaled / step - startTick) * (bottom - top) / (endTick - startTick);
+      const pointY = (point) => toY(point.value / factor);
+      plot = { left, right, top, bottom, toX };
+
+      context.fillStyle = tone.muted;
+      context.textBaseline = "middle";
+      context.textAlign = "left";
+      context.fillText(plotData.yTitle, 0, 16);
+      context.textAlign = "right";
+      for (const tick of ticks) {
+        const y = toY(tick * step);
+        context.strokeStyle = isDiffPlot && tick === 0 ? tone.zero : tone.grid;
+        context.fillText(tickLabel(tick, scale), left - 11, y);
+        drawLine(left, y, right, y);
+      }
+      context.textAlign = "center";
+      context.strokeStyle = tone.axis;
+      for (const index of observationTicks(length, toX, tickWidth)) {
+        const x = toX(index);
+        drawLine(x, bottom, x, bottom + 5);
+        const label = plotData.xLabels[index];
+        context.fillText(fitLabel(label, tickWidth + 1), x, bottom + 19);
+      }
+      drawLine(left, top, left, bottom);
+      if (isDiffPlot && startTick === 0) context.strokeStyle = tone.zero;
+      drawLine(left, bottom, right, bottom);
+      context.fillText(fitLabel(plotData.xTitle, width - 12), left + span / 2, height - 17);
+
+      context.lineJoin = "round";
+      context.lineCap = "round";
+      const showDots = length <= Math.min(30, span / 12) && series.length <= 8;
+      const singleSeries = series.length === 1;
+      for (const { color, values } of series) {
+        const lineColor = singleSeries ? tone.ink : color;
+        context.beginPath();
+        values.forEach((point, index) => {
+          if (!point) return;
+          if (values[index - 1]) context.lineTo(toX(index), pointY(point));
+          else context.moveTo(toX(index), pointY(point));
+        });
+        context.lineWidth = singleSeries ? 2.1 : 1.8;
+        context.strokeStyle = lineColor;
+        context.stroke();
+        values.forEach((point, index) => {
+          if (point && (showDots || (!values[index - 1] && !values[index + 1]))) {
+            drawPoint(toX(index), pointY(point), 2.6, lineColor, tone.surface);
+          }
+        });
+      }
+      if (activePoint >= 0) {
+        const x = toX(activePoint);
+        context.strokeStyle = tone.crosshair;
+        context.lineWidth = 1;
+        context.setLineDash([4, 4]);
+        drawLine(x, top, x, bottom);
+        context.setLineDash([]);
+        for (const { color, values } of series) {
+          const lineColor = singleSeries ? tone.ink : color;
+          const point = values[activePoint];
+          if (point) drawPoint(x, pointY(point), 4, lineColor, tone.surface);
+        }
+        positionTooltip(x, top, series);
+      }
+    }
+
+    function fitLabel(label, width) {
+      if (context.measureText(label).width <= width) return label;
+      let end = Math.min(label.length - 1, Math.floor(width / context.measureText(label).width * label.length));
+      while (end > 0 && context.measureText(`${label.slice(0, end)}…`).width > width) end--;
+      return `${label.slice(0, end)}…`;
+    }
+
+    function drawLine(x1, y1, x2, y2) {
+      context.beginPath();
+      context.moveTo(x1, y1);
+      context.lineTo(x2, y2);
+      context.stroke();
+    }
+
+    function drawPoint(x, y, radius, color, fill) {
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.fillStyle = fill;
+      context.strokeStyle = color;
+      context.lineWidth = 2.2;
+      context.fill();
+      context.stroke();
+    }
+
+    function positionTooltip(x, y, series) {
+      byId("point-order").textContent = plotData.details[activePoint];
+      const visibleItems = series.slice(0, 7).map(({ name, color, values }) => {
+        const row = document.createElement("div");
+        const swatch = document.createElement("i");
+        const term = document.createElement("dt");
+        const value = document.createElement("dd");
+        swatch.className = "series-swatch";
+        swatch.style.setProperty("--series-color", series.length === 1 ? "var(--plot-ink)" : color);
+        term.textContent = name;
+        value.textContent = values[activePoint]?.label ?? "—";
+        row.append(swatch, term, value);
+        return row;
+      });
+      byId("point-values").replaceChildren(...visibleItems);
+      byId("point-more").textContent = series.length > visibleItems.length ? `외 ${series.length - visibleItems.length}개 항목` : "";
+      tooltip.hidden = false;
+      const left = x + 12 + tooltip.offsetWidth < graphic.clientWidth
+        ? x + 12 : Math.max(0, x - tooltip.offsetWidth - 12);
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${y + 8}px`;
+    }
+
+    function inspectPoint(index, announce = false) {
+      if (index !== activePoint) {
+        activePoint = index;
+        tooltip.hidden = index < 0;
+        drawChart();
+      }
+      if (announce && index >= 0) {
+        const values = plotData.series.map(({ name, values }) => `${name} ${values[index]?.label ?? "값 없음"}`);
+        pointAnnouncement.textContent = `${plotData.details[index]}. ${values.join(", ")}`;
+      }
+    }
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!plot) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      if (x < plot.left - 8 || x > plot.right + 8 || y < plot.top - 8 || y > plot.bottom + 8) {
+        inspectPoint(-1);
+        return;
+      }
+      inspectPoint(nearestObservation(x, plot.toX, plotData.xLabels.length));
+    });
+    canvas.addEventListener("pointerleave", () => inspectPoint(-1));
+    canvas.addEventListener("blur", () => inspectPoint(-1));
+    canvas.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === "Escape") return inspectPoint(-1);
+      const last = plotData.xLabels.length - 1;
+      if (event.key === "Home") return inspectPoint(0, true);
+      if (event.key === "End") return inspectPoint(last, true);
+      const next = activePoint < 0 ? 0 : activePoint + (event.key === "ArrowLeft" ? -1 : 1);
+      inspectPoint(Math.max(0, Math.min(last, next)), true);
+    });
+
+    byId("choose").addEventListener("click", () => input.click());
+    input.addEventListener("change", () => {
+      const file = input.files[0];
+      input.value = "";
+      if (file) readFile(file);
+    });
+    dropzone.addEventListener("dragover", (event) => {
+      if (!event.dataTransfer.types.includes("Files")) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      dropzone.classList.add("is-dragging");
+    });
+    dropzone.addEventListener("dragleave", (event) => {
+      if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove("is-dragging");
+    });
+    dropzone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      dropzone.classList.remove("is-dragging");
+      const files = event.dataTransfer.files;
+      if (files.length === 1) readFile(files[0]);
+      if (files.length > 1) {
+        ++loadVersion;
+        showMessage("한 번에 한 파일을 열 수 있어요", "CSV 또는 TXT 파일 하나를 선택하세요.", true);
+      }
+    });
+    for (const type of ["dragover", "drop"]) {
+      window.addEventListener(type, (event) => {
+        if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+      });
+    }
+
+    const matrix = (size, entry) => Array.from({ length: size }, (_, row) => Array.from({ length: size }, (_, col) => entry(row, col)));
+    const dot = (a, b) => a.reduce((sum, value, index) => sum + value * b[index], 0);
+    const multiply = (a, b) => matrix(a.length, (i, j) => a[i].reduce((sum, value, k) => sum + value * b[k][j], 0));
+    const transpose = (a) => matrix(a.length, (i, j) => a[j][i]);
+    const average = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
+    function differences(values, order) {
+      const layers = [values];
+      for (let i = 0; i < order; i++) {
+        const current = layers.at(-1);
+        layers.push(current.slice(1).map((value, index) => value - current[index]));
+      }
+      return layers;
+    }
+
+    function applyDifferences(values, d, D = 0, s = 12) {
+      if (!D) return differences(values, d).at(-1);
+      let current = values;
+      for (let i = 0; i < D; i++) {
+        current = current.slice(s).map((value, index) => value - current[index]);
+      }
+      return differences(current, d).at(-1);
+    }
+
+    function expandSeasonalPoly(nonSeasonal, seasonal, s, isAr) {
+      if (!seasonal.length) return nonSeasonal;
+      const p = nonSeasonal.length;
+      const P = seasonal.length;
+      const outLen = p + P * s;
+      const prod = new Float64Array(outLen + 1);
+      const sign = isAr ? -1 : 1;
+      for (let i = 0; i <= p; i++) {
+        const ai = i === 0 ? 1 : sign * nonSeasonal[i - 1];
+        for (let j = 0; j <= P; j++) {
+          const Aj = j === 0 ? 1 : sign * seasonal[j - 1];
+          prod[i + j * s] += ai * Aj;
+        }
+      }
+      const result = new Array(outLen);
+      for (let k = 1; k <= outLen; k++) result[k - 1] = sign * prod[k];
+      return result;
+    }
+
+    function diffPoly(d, D, s) {
+      let poly = [1];
+      for (let step = 0; step < d; step++) {
+        const next = new Array(poly.length + 1).fill(0);
+        for (let i = 0; i < poly.length; i++) {
+          next[i] += poly[i];
+          next[i + 1] -= poly[i];
+        }
+        poly = next;
+      }
+      for (let step = 0; step < D; step++) {
+        const next = new Array(poly.length + s).fill(0);
+        for (let i = 0; i < poly.length; i++) {
+          next[i] += poly[i];
+          next[i + s] -= poly[i];
+        }
+        poly = next;
+      }
+      return poly.slice(1).map((v) => -v);
+    }
+
+    function solveLinear(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => Float64Array.from([...row, b[i]]));
+      for (let col = 0; col < n; col++) {
+        let pivotRow = col;
+        let maxVal = Math.abs(M[col][col]);
+        for (let r = col + 1; r < n; r++) {
+          const v = Math.abs(M[r][col]);
+          if (v > maxVal) { maxVal = v; pivotRow = r; }
+        }
+        if (!(maxVal > 1e-14) || !Number.isFinite(maxVal)) return null;
+        if (pivotRow !== col) {
+          const tmp = M[col]; M[col] = M[pivotRow]; M[pivotRow] = tmp;
+        }
+        const piv = M[col][col];
+        for (let r = col + 1; r < n; r++) {
+          const factor = M[r][col] / piv;
+          if (factor === 0) continue;
+          for (let c = col; c <= n; c++) M[r][c] -= factor * M[col][c];
+        }
+      }
+      const x = new Float64Array(n);
+      for (let r = n - 1; r >= 0; r--) {
+        let sum = M[r][n];
+        for (let c = r + 1; c < n; c++) sum -= M[r][c] * x[c];
+        x[r] = sum / M[r][r];
+        if (!Number.isFinite(x[r])) return null;
+      }
+      return x;
+    }
+
+    function stationaryStateCovariance(ar, noise, size) {
+      const cov = new Float64Array(size * size);
+      let pEff = ar.length;
+      while (pEff > 0 && ar[pEff - 1] === 0) pEff--;
+      if (pEff === 0) {
+        for (let i = size - 1; i >= 0; i--) {
+          for (let j = size - 1; j >= i; j--) {
+            const next = (i + 1 < size && j + 1 < size) ? cov[(i + 1) * size + (j + 1)] : 0;
+            const val = noise[i] * noise[j] + next;
+            cov[i * size + j] = cov[j * size + i] = val;
+          }
+        }
+        return cov;
+      }
+      const qEff = size - 1;
+      const psi = new Float64Array(qEff + 1);
+      psi[0] = 1;
+      for (let k = 1; k <= qEff; k++) {
+        let s = noise[k];
+        const lim = Math.min(k, pEff);
+        for (let j = 1; j <= lim; j++) s += ar[j - 1] * psi[k - j];
+        psi[k] = s;
+      }
+      const dim = pEff + 1;
+      const M = Array.from({ length: dim }, () => new Float64Array(dim));
+      const rhs = new Float64Array(dim);
+      for (let k = 0; k <= pEff; k++) {
+        M[k][k] += 1;
+        for (let j = 1; j <= pEff; j++) M[k][Math.abs(k - j)] -= ar[j - 1];
+        let s = 0;
+        for (let j = k; j <= qEff; j++) s += noise[j] * psi[j - k];
+        rhs[k] = s;
+      }
+      const gamma = solveLinear(M, rhs);
+      if (!gamma || !(gamma[0] > 0)) return null;
+      const c0 = new Float64Array(size);
+      c0[0] = gamma[0];
+      for (let k = 1; k < size; k++) {
+        let s = 0;
+        for (let m = k + 1; m <= pEff; m++) s += ar[m - 1] * gamma[m - k];
+        for (let m = k; m <= qEff; m++) s += noise[m] * psi[m - k];
+        c0[k] = s;
+      }
+      for (let i = size - 1; i >= 0; i--) {
+        const ai = i < pEff ? ar[i] : 0;
+        const nextI0 = i + 1 < size ? c0[i + 1] : 0;
+        for (let j = size - 1; j >= i; j--) {
+          const aj = j < pEff ? ar[j] : 0;
+          const next0J = j + 1 < size ? c0[j + 1] : 0;
+          const nextIJ = (i + 1 < size && j + 1 < size) ? cov[(i + 1) * size + (j + 1)] : 0;
+          const val = ai * aj * c0[0] + ai * next0J + aj * nextI0 + nextIJ + noise[i] * noise[j];
+          cov[i * size + j] = cov[j * size + i] = val;
+        }
+      }
+      for (let i = 0; i < size; i++) {
+        const dVal = cov[i * size + i];
+        if (!(dVal >= 0) || !Number.isFinite(dVal)) return null;
+      }
+      return cov;
+    }
+
+    function correlations(values, lag) {
+      const averageValue = average(values);
+      const centered = values.map((value) => value - averageValue);
+      const total = dot(centered, centered);
+      const acf = [1];
+      const pacf = [1];
+      let coefficients = [];
+      let variance = 1;
+      for (let k = 1; k <= lag; k++) {
+        const covariance = centered.slice(k).reduce((sum, value, i) => sum + value * centered[i], 0);
+        acf[k] = total ? covariance / total : 0;
+        const partial = (acf[k] - dot(coefficients, acf.slice(1, k).reverse())) / variance;
+        pacf[k] = partial;
+        coefficients = [...coefficients.map((value, i) => value - partial * coefficients[k - 2 - i]), partial];
+        variance = Math.max(1e-12, variance * (1 - partial ** 2));
+      }
+      return { acf, pacf };
+    }
+
+    function stableCoefficients(parameters) {
+      let coefficients = [];
+      for (const parameter of parameters) {
+        const reflection = .9999 * Math.tanh(parameter);
+        coefficients = [...coefficients.map((value, i) => value - reflection * coefficients.at(-1 - i)), reflection];
+      }
+      return coefficients;
+    }
+
+    function filterArma(values, ar, ma, estimateCenter, full = true) {
+      const size = Math.max(1, ar.length, ma.length + 1);
+      const arVec = Float64Array.from({ length: size }, (_, i) => ar[i] ?? 0);
+      const noise = Array.from({ length: size }, (_, i) => i === 0 ? 1 : (ma[i - 1] ?? 0));
+      const cov = stationaryStateCovariance(ar, noise, size);
+      if (!cov) return null;
+      let hasAr = false;
+      for (let i = 0; i < size; i++) if (arVec[i] !== 0) { hasAr = true; break; }
+      const post = new Float64Array(size * size);
+      const tmp = hasAr ? new Float64Array(size * size) : null;
+      const noiseProd = new Float64Array(size * size);
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) noiseProd[i * size + j] = noise[i] * noise[j];
+      }
+      const state = new Float64Array(size);
+      const unit = new Float64Array(size);
+      const nextState = new Float64Array(size);
+      const nextUnit = new Float64Array(size);
+      const gain = new Float64Array(size);
+      let logVariance = 0;
+      let weighted = 0;
+      let information = 0;
+      const n = values.length;
+      const errArr = new Float64Array(n);
+      const baseArr = new Float64Array(n);
+      const varArr = new Float64Array(n);
+      for (let t = 0; t < n; t++) {
+        const variance = cov[0];
+        if (!(variance > 0) || !Number.isFinite(variance)) return null;
+        const error = values[t] - state[0];
+        const base = 1 - unit[0];
+        for (let i = 0; i < size; i++) gain[i] = cov[i * size] / variance;
+        errArr[t] = error;
+        baseArr[t] = base;
+        varArr[t] = variance;
+        logVariance += Math.log(variance);
+        if (estimateCenter) {
+          weighted += error * base / variance;
+          information += base * base / variance;
+        }
+        const s0 = state[0];
+        const u0 = unit[0];
+        const g0 = gain[0];
+        for (let i = 0; i < size; i++) {
+          const a = arVec[i];
+          const hasNext = i + 1 < size;
+          const tg = a * g0 + (hasNext ? gain[i + 1] : 0);
+          nextState[i] = a * s0 + (hasNext ? state[i + 1] : 0) + tg * error;
+          nextUnit[i] = a * u0 + (hasNext ? unit[i + 1] : 0) + tg * base;
+        }
+        state.set(nextState);
+        unit.set(nextUnit);
+        for (let i = 0; i < size; i++) {
+          const gi = gain[i];
+          const rowOff = i * size;
+          for (let j = 0; j < size; j++) post[rowOff + j] = cov[rowOff + j] - gi * cov[j];
+        }
+        if (hasAr) {
+          for (let i = 0; i < size; i++) {
+            const a = arVec[i];
+            const rowOff = i * size;
+            const nextOff = rowOff + size;
+            const hasNext = i + 1 < size;
+            if (a === 0) {
+              if (hasNext) {
+                for (let j = 0; j < size; j++) tmp[rowOff + j] = post[nextOff + j];
+              } else {
+                tmp.fill(0, rowOff, rowOff + size);
+              }
+            } else if (hasNext) {
+              for (let j = 0; j < size; j++) tmp[rowOff + j] = a * post[j] + post[nextOff + j];
+            } else {
+              for (let j = 0; j < size; j++) tmp[rowOff + j] = a * post[j];
+            }
+          }
+          for (let i = 0; i < size; i++) {
+            const rowOff = i * size;
+            const t0 = tmp[rowOff];
+            for (let j = i; j < size; j++) {
+              const val = t0 * arVec[j] + (j + 1 < size ? tmp[rowOff + j + 1] : 0) + noiseProd[rowOff + j];
+              cov[rowOff + j] = cov[j * size + i] = val;
+            }
+          }
+        } else {
+          for (let i = 0; i < size; i++) {
+            const rowOff = i * size;
+            const nextOff = rowOff + size;
+            const hasNextI = i + 1 < size;
+            for (let j = i; j < size; j++) {
+              const val = (hasNextI && j + 1 < size ? post[nextOff + j + 1] : 0) + noiseProd[rowOff + j];
+              cov[rowOff + j] = cov[j * size + i] = val;
+            }
+          }
+        }
+      }
+      const center = estimateCenter ? weighted / information : 0;
+      let sumSq = 0;
+      if (!full) {
+        for (let t = 0; t < n; t++) {
+          const e = errArr[t] - baseArr[t] * center;
+          sumSq += e * e / varArr[t];
+        }
+        const sigma2 = sumSq / n;
+        if (!(sigma2 > 1e-20) || !Number.isFinite(sigma2)) return null;
+        return { loss: (n * (Math.log(2 * Math.PI * sigma2) + 1) + logVariance) / 2 };
+      }
+      const errors = new Array(n);
+      for (let t = 0; t < n; t++) {
+        const e = errArr[t] - baseArr[t] * center;
+        const v = varArr[t];
+        errors[t] = { error: e, variance: v };
+        sumSq += e * e / v;
+      }
+      const sigma2 = sumSq / n;
+      if (!(sigma2 > 1e-20) || !Number.isFinite(sigma2)) return null;
+      const loss = (n * (Math.log(2 * Math.PI * sigma2) + 1) + logVariance) / 2;
+      const transition = matrix(size, (i, j) => j === 0 ? (ar[i] ?? 0) : Number(j === i + 1));
+      const finalCov = matrix(size, (i, j) => cov[i * size + j]);
+      const finalState = Array.from({ length: size }, (_, i) => state[i] - unit[i] * center);
+      return { loss, sigma2, center, information, errors, transition, covariance: finalCov, noise, state: finalState };
+    }
+
+    function minimize(objective, start, maxIter = 280, step = .28, tanhTol = 0) {
+      const n = start.length;
+      const vertex = (x) => ({ x, loss: objective(x) });
+      const simplex = [vertex(start), ...start.map((_, i) => vertex(start.map((v, j) => i === j ? v + step : v)))];
+      for (let i = 0; i < maxIter; i++) {
+        simplex.sort((a, b) => a.loss - b.loss);
+        const best = simplex[0];
+        const worst = simplex[n];
+        if (worst.loss - best.loss < 1e-8 && simplex.every(({ x }) => x.every((v, j) =>
+          Math.abs(v - best.x[j]) < .001 || (tanhTol > 0 && Math.abs(Math.tanh(v) - Math.tanh(best.x[j])) < tanhTol)
+        ))) break;
+        const center = best.x.map((_, j) => average(simplex.slice(0, n).map(({ x }) => x[j])));
+        const trial = (scale) => vertex(center.map((v, j) => v + scale * (v - worst.x[j])));
+        const reflected = trial(1);
+        if (reflected.loss < best.loss) {
+          const expanded = trial(2);
+          simplex[n] = expanded.loss < reflected.loss ? expanded : reflected;
+        } else if (reflected.loss < simplex[n - 1].loss) {
+          simplex[n] = reflected;
+        } else {
+          const contracted = trial(reflected.loss < worst.loss ? .5 : -.5);
+          if (contracted.loss < Math.min(worst.loss, reflected.loss)) simplex[n] = contracted;
+          else for (let j = 1; j <= n; j++) simplex[j] = vertex(best.x.map((v, k) => (v + simplex[j].x[k]) / 2));
+        }
+      }
+      return simplex.sort((a, b) => a.loss - b.loss)[0];
+    }
+
+    function fitArima(values, p, d, q, estimateCenter, P = 0, D = 0, Q = 0, s = 12) {
+      const isSeasonal = P > 0 || D > 0 || Q > 0;
+      const layers = D ? [values] : differences(values, d);
+      const series = D ? applyDifferences(values, d, D, s) : layers.at(-1);
+      const dim = p + q + P + Q;
+      if (series.length < Math.max(5, dim + Number(estimateCenter) + 3)) throw new Error("이 차수의 모형을 적합하기에는 관측값이 부족합니다.");
+      const offset = estimateCenter ? average(series) : 0;
+      const scale = series.reduce((max, value) => Math.max(max, Math.abs(value - offset)), 0);
+      if (!(scale > 0) || !Number.isFinite(scale) || series.every((value) => value === series[0])) throw new Error("분석할 값에 변동이 없거나 수치 범위가 너무 큽니다.");
+      const normalized = series.map((value) => (value - offset) / scale);
+      const evaluate = (x, full = true) => {
+        const ar = stableCoefficients(x.slice(0, p));
+        const ma = stableCoefficients(x.slice(p, p + q)).map((value) => -value);
+        const sar = P ? stableCoefficients(x.slice(p + q, p + q + P)) : [];
+        const sma = Q ? stableCoefficients(x.slice(p + q + P)).map((value) => -value) : [];
+        const fullAr = P ? expandSeasonalPoly(ar, sar, s, true) : ar;
+        const fullMa = Q ? expandSeasonalPoly(ma, sma, s, false) : ma;
+        const fit = filterArma(normalized, fullAr, fullMa, estimateCenter, full);
+        return fit && { ...fit, ar, ma, sar, sma };
+      };
+      const directEvaluate = (vec, full = false) => {
+        const ar = vec.slice(0, p);
+        const ma = vec.slice(p, p + q);
+        const sar = P ? vec.slice(p + q, p + q + P) : [];
+        const sma = Q ? vec.slice(p + q + P) : [];
+        const fullAr = P ? expandSeasonalPoly(ar, sar, s, true) : ar;
+        const fullMa = Q ? expandSeasonalPoly(ma, sma, s, false) : ma;
+        return filterArma(normalized, fullAr, fullMa, estimateCenter, full);
+      };
+      const objective = (x) => evaluate(x, false)?.loss ?? Infinity;
+      let x = [];
+      if (dim) {
+        const acfLag = isSeasonal ? Math.min(normalized.length - 1, Math.max(1, s)) : 1;
+        const { acf } = correlations(normalized, acfLag);
+        const seed1 = acf[1] ?? 0;
+        if (!isSeasonal) {
+          const starts = [Array(dim).fill(0), Array.from({ length: dim }, (_, i) => i === 0 ? Math.atanh(Math.max(-.9, Math.min(.9, p ? seed1 : -seed1))) : 0)];
+          x = starts.map((start) => minimize(objective, start)).sort((a, b) => a.loss - b.loss)[0].x;
+        } else {
+          const seedS = acf[s] ?? 0;
+          const starts = [Array(dim).fill(0)];
+          const addStart = (cand) => {
+            if (starts.every((prev) => prev.some((v, idx) => Math.abs(v - cand[idx]) >= .08))) starts.push(cand);
+          };
+          const acfStart = Array(dim).fill(0);
+          if (p) acfStart[0] = Math.atanh(Math.max(-.85, Math.min(.85, seed1)));
+          else if (q) acfStart[0] = Math.atanh(Math.max(-.85, Math.min(.85, -seed1)));
+          if (P) acfStart[p + q] = Math.atanh(Math.max(-.85, Math.min(.85, seedS)));
+          else if (Q) acfStart[p + q] = Math.atanh(Math.max(-.85, Math.min(.85, -seedS)));
+          addStart(acfStart);
+          if (q || Q) {
+            const maStart = Array(dim).fill(0);
+            if (q) maStart[p] = Math.atanh(.45);
+            if (Q) maStart[p + q + P] = Math.atanh(.55);
+            addStart(maStart);
+          }
+          const maxIter = Math.min(360, Math.max(200, 75 * dim));
+          const polishIter = Math.min(200, Math.max(120, 50 * dim));
+          let best = starts.map((start) => minimize(objective, start, maxIter, .28, 1e-4)).sort((a, b) => a.loss - b.loss)[0];
+          best = minimize(objective, best.x, polishIter, .08, 5e-5);
+          x = best.x;
+        }
+      }
+      const fit = evaluate(x, true);
+      if (!fit) throw new Error("모형을 적합할 수 없습니다.");
+      const logLikelihood = -fit.loss - series.length * Math.log(scale);
+      const k = dim + Number(estimateCenter) + 1;
+      const aic = 2 * (k - logLikelihood);
+      const forecastVariance = fit.sigma2 * series.length / (series.length - k + 1);
+      return {
+        ...fit, p, d, q, P, D, Q, s: isSeasonal ? s : 1, raw: values, layers, x, objective, evaluate, directEvaluate, scale, offset,
+        estimateCenter, logLikelihood, forecastVariance, aic,
+        aicc: aic + 2 * k * (k + 1) / (series.length - k - 1),
+        bic: Math.log(series.length) * k - 2 * logLikelihood,
+      };
+    }
+
+    function kpssLevel(values) {
+      const offset = values[0];
+      const scale = values.reduce((max, value) => Math.max(max, Math.abs(value - offset)), 0);
+      if (!scale || !Number.isFinite(scale)) return 0;
+      const normalized = values.map((value) => (value - offset) / scale);
+      const center = average(normalized);
+      const residuals = normalized.map((value) => value - center);
+      const n = values.length;
+      const bandwidth = Math.min(n - 1, Math.floor(4 * (n / 100) ** .25));
+      let variance = dot(residuals, residuals);
+      for (let lag = 1; lag <= bandwidth; lag++) {
+        const covariance = residuals.slice(lag).reduce((sum, value, i) => sum + value * residuals[i], 0);
+        variance += 2 * (1 - lag / (bandwidth + 1)) * covariance;
+      }
+      let cumulative = 0;
+      const squaredSums = residuals.reduce((sum, value) => {
+        cumulative += value;
+        return sum + cumulative ** 2;
+      }, 0);
+      return squaredSums / (n * variance);
+    }
+
+    function inferSeasonalPeriod(xLabels, fallback = 12) {
+      if (!Array.isArray(xLabels) || xLabels.length < 4) return fallback;
+      const monthMatches = xLabels.map((label) => monthHeader.exec(label));
+      if (monthMatches.every(Boolean)) {
+        const steps = [];
+        for (let i = 1; i < monthMatches.length; i++) {
+          const prev = Number(monthMatches[i - 1][1]) * 12 + Number(monthMatches[i - 1][2]);
+          const cur = Number(monthMatches[i][1]) * 12 + Number(monthMatches[i][2]);
+          if (cur > prev) steps.push(cur - prev);
+        }
+        if (steps.length) {
+          steps.sort((a, b) => a - b);
+          const med = steps[Math.floor(steps.length / 2)];
+          if (med === 1) return 12;
+          if (med === 3) return 4;
+          if (med === 2) return 6;
+          if (med === 6) return 2;
+        }
+      }
+      if (xLabels.every((label) => /^\d{4}[-/. ]?Q[1-4]$/i.test(label))) return 4;
+      const dayDates = xLabels.map((label) => /^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(label) ? Date.parse(label.replace(/[/.]/g, "-")) : NaN);
+      if (dayDates.every(Number.isFinite)) {
+        const daySteps = [];
+        for (let i = 1; i < dayDates.length; i++) {
+          const diff = Math.round((dayDates[i] - dayDates[i - 1]) / 86400000);
+          if (diff > 0) daySteps.push(diff);
+        }
+        if (daySteps.length) {
+          daySteps.sort((a, b) => a - b);
+          if (daySteps[Math.floor(daySteps.length / 2)] === 1) return 7;
+        }
+      }
+      return fallback;
+    }
+
+    function seasonalStrength(values, s) {
+      const n = values.length;
+      if (!Number.isInteger(s) || s < 2 || n < 2 * s + 6) return { strength: 0, adjStrength: 0, acfS: 0 };
+      const half = Math.floor(s / 2);
+      const even = s % 2 === 0;
+      const detrended = [];
+      const phases = [];
+      for (let i = half; i < n - half; i++) {
+        let sum = 0;
+        if (even) {
+          sum += .5 * (values[i - half] + values[i + half]);
+          for (let k = -half + 1; k < half; k++) sum += values[i + k];
+        } else {
+          for (let k = -half; k <= half; k++) sum += values[i + k];
+        }
+        detrended.push(values[i] - sum / s);
+        phases.push(i % s);
+      }
+      const m = detrended.length;
+      if (m <= s + 2) return { strength: 0, adjStrength: 0, acfS: 0 };
+      const phaseSum = new Float64Array(s);
+      const phaseCount = new Int32Array(s);
+      for (let i = 0; i < m; i++) {
+        phaseSum[phases[i]] += detrended[i];
+        phaseCount[phases[i]]++;
+      }
+      const phaseMean = new Float64Array(s);
+      let meanOfMeans = 0;
+      let activePhases = 0;
+      for (let p = 0; p < s; p++) {
+        if (phaseCount[p] > 0) {
+          phaseMean[p] = phaseSum[p] / phaseCount[p];
+          meanOfMeans += phaseMean[p];
+          activePhases++;
+        }
+      }
+      if (activePhases < 2) return { strength: 0, adjStrength: 0, acfS: 0 };
+      meanOfMeans /= activePhases;
+      for (let p = 0; p < s; p++) phaseMean[p] -= meanOfMeans;
+
+      const overallMean = average(detrended);
+      let sst = 0;
+      let sse = 0;
+      for (let i = 0; i < m; i++) {
+        const dev = detrended[i] - overallMean;
+        const rem = dev - phaseMean[phases[i]];
+        sst += dev * dev;
+        sse += rem * rem;
+      }
+      if (!(sst > 1e-24)) return { strength: 0, adjStrength: 0, acfS: 0 };
+      const strength = Math.max(0, 1 - sse / sst);
+      const adjStrength = Math.max(0, 1 - (sse / Math.max(1, m - activePhases)) / (sst / Math.max(1, m - 1)));
+      const maxAbs = detrended.reduce((mx, v) => Math.max(mx, Math.abs(v)), 0) || 1;
+      const acfS = m > s ? (correlations(detrended.map((v) => v / maxAbs), s).acf[s] ?? 0) : 0;
+      return { strength, adjStrength, acfS };
+    }
+
+    function detectSeasonality(values, s) {
+      const { strength, adjStrength, acfS } = seasonalStrength(values, s);
+      const n = values.length;
+      const sig = 2.2 / Math.sqrt(Math.max(1, n - s));
+      if (adjStrength >= .6 && n - s >= 6) {
+        return { seasonal: true, D: 1, s, strength, adjStrength, acfS };
+      }
+      if (adjStrength >= .35 && Math.abs(acfS) > sig && n >= s + 8) {
+        return { seasonal: true, D: 0, s, strength, adjStrength, acfS };
+      }
+      return { seasonal: false, D: 0, s, strength, adjStrength, acfS };
+    }
+
+    function selectDiffOrder(values, D = 0, s = 12) {
+      const base = D ? applyDifferences(values, 0, D, s) : values;
+      if (base.length < 5) return 0;
+      const maxRegD = Math.max(0, Math.min(2 - D, base.length - 5));
+      let d = 0;
+      const layers = differences(base, maxRegD);
+      for (const layer of layers.slice(1)) {
+        if (kpssLevel(layers[d]) <= .463 || layer.every((value) => value === layer[0])) break;
+        d++;
+      }
+      return d;
+    }
+
+    async function recommendArima(values, progress, isCurrent = () => true, seasonal = null) {
+      if (!seasonal) {
+        const d = selectDiffOrder(values, 0, 1);
+        const mean = d === 0;
+        let best = null;
+        const candidates = [];
+        for (let p = 0; p <= 3; p++) for (let q = 0; q <= 3; q++) {
+          if (!isCurrent()) return null;
+          progress(p * 4 + q + 1, 16);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          if (!isCurrent()) return null;
+          try {
+            const { aic, aicc, bic } = fitArima(values, p, d, q, mean);
+            const candidate = { p, d, q, P: 0, D: 0, Q: 0, s: 1, aic, aicc, bic };
+            candidates.push(candidate);
+            if (Number.isFinite(aicc) && (!best || aicc < best.aicc)) best = candidate;
+          } catch {
+            candidates.push({ p, d, q, P: 0, D: 0, Q: 0, s: 1 });
+          }
+        }
+        return { best, mean, candidates };
+      }
+      const { D, s } = seasonal;
+      const base = applyDifferences(values, 0, D, s);
+      if (base.length < 5) return { best: null, mean: false, candidates: [] };
+      const d = selectDiffOrder(values, D, s);
+      const mean = d === 0 && D <= 1;
+      let best = null;
+      const candidates = [];
+      let count = 0;
+      for (let p = 0; p <= 2; p++) for (let q = 0; q <= 2; q++) for (let P = 0; P <= 1; P++) for (let Q = 0; Q <= 1; Q++) {
+        if (!isCurrent()) return null;
+        progress(++count, 36);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        if (!isCurrent()) return null;
+        try {
+          const { aic, aicc, bic } = fitArima(values, p, d, q, mean, P, D, Q, s);
+          const candidate = { p, d, q, P, D, Q, s, aic, aicc, bic };
+          candidates.push(candidate);
+          if (Number.isFinite(aicc) && (!best || aicc < best.aicc)) best = candidate;
+        } catch {
+          candidates.push({ p, d, q, P, D, Q, s });
+        }
+      }
+      return { best, mean, candidates };
+    }
+
+    async function compareGrid(values, d, center, seasonal, progress, isCurrent = () => true) {
+      const candidates = [];
+      if (!seasonal) {
+        let count = 0;
+        for (let p = 0; p <= 3; p++) for (let q = 0; q <= 3; q++) {
+          if (!isCurrent()) return null;
+          progress(++count, 16);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          if (!isCurrent()) return null;
+          try {
+            const { aic, aicc, bic } = fitArima(values, p, d, q, center);
+            candidates.push({ p, d, q, P: 0, D: 0, Q: 0, s: 1, aic, aicc, bic });
+          } catch {
+            candidates.push({ p, d, q, P: 0, D: 0, Q: 0, s: 1 });
+          }
+        }
+        return candidates;
+      }
+      const { D, s } = seasonal;
+      let count = 0;
+      for (let p = 0; p <= 2; p++) for (let q = 0; q <= 2; q++) for (let P = 0; P <= 1; P++) for (let Q = 0; Q <= 1; Q++) {
+        if (!isCurrent()) return null;
+        progress(++count, 36);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        if (!isCurrent()) return null;
+        try {
+          const { aic, aicc, bic } = fitArima(values, p, d, q, center, P, D, Q, s);
+          candidates.push({ p, d, q, P, D, Q, s, aic, aicc, bic });
+        } catch {
+          candidates.push({ p, d, q, P, D, Q, s });
+        }
+      }
+      return candidates;
+    }
+
+    async function runArimaWorker(payload, progress, signal, fallback) {
+      const constants = { matrix, dot, multiply, transpose, average };
+      const functions = [
+        differences, applyDifferences, expandSeasonalPoly, solveLinear, stationaryStateCovariance,
+        correlations, stableCoefficients, filterArma, minimize, fitArima, kpssLevel, selectDiffOrder, recommendArima, compareGrid,
+      ];
+      const source = [
+        ...Object.entries(constants).map(([name, fn]) => `const ${name} = ${fn};`),
+        ...functions.map((fn) => fn.toString()),
+        `self.onmessage = async ({ data }) => {
+          const onProgress = (count, total) => self.postMessage({ count, total });
+          const result = data.kind === "compare"
+            ? await compareGrid(data.values, data.d, data.center, data.seasonal, onProgress)
+            : await recommendArima(data.values, onProgress, () => true, data.seasonal);
+          self.postMessage({ result });
+        };`,
+      ];
+      let worker;
+      const url = URL.createObjectURL(new Blob(source, { type: "text/javascript" }));
+      try {
+        worker = new Worker(url);
+        return await new Promise((resolve, reject) => {
+          signal.addEventListener("abort", () => resolve(null), { once: true });
+          worker.onmessage = ({ data }) => {
+            if ("count" in data) progress(data.count, data.total);
+            else resolve(data.result);
+          };
+          worker.onerror = (event) => { event.preventDefault(); reject(new Error("worker")); };
+          worker.postMessage(payload);
+        });
+      } catch {
+        worker?.terminate();
+        return await fallback();
+      } finally {
+        worker?.terminate();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function backgroundRecommendation(values, progress, signal, seasonal = null) {
+      return await runArimaWorker(
+        { kind: "recommend", values, seasonal },
+        progress,
+        signal,
+        () => recommendArima(values, progress, () => !signal.aborted, seasonal),
+      );
+    }
+
+    async function backgroundComparison(values, d, center, seasonal, progress, signal) {
+      return await runArimaWorker(
+        { kind: "compare", values, d, center, seasonal },
+        progress,
+        signal,
+        () => compareGrid(values, d, center, seasonal, progress, () => !signal.aborted),
+      );
+    }
+
+    function invertMatrix(mat) {
+      const n = mat.length;
+      if (!n) return [];
+      const aug = mat.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => Number(i === j))]);
+      for (let col = 0; col < n; col++) {
+        let pivotRow = col;
+        let maxVal = Math.abs(aug[col][col]);
+        for (let r = col + 1; r < n; r++) {
+          const v = Math.abs(aug[r][col]);
+          if (v > maxVal) { maxVal = v; pivotRow = r; }
+        }
+        if (!(maxVal > 1e-9) || !Number.isFinite(maxVal)) return null;
+        if (pivotRow !== col) {
+          const tmp = aug[col]; aug[col] = aug[pivotRow]; aug[pivotRow] = tmp;
+        }
+        const piv = aug[col][col];
+        for (let c = 0; c < 2 * n; c++) aug[col][c] /= piv;
+        for (let r = 0; r < n; r++) {
+          if (r === col) continue;
+          const factor = aug[r][col];
+          if (factor === 0) continue;
+          for (let c = 0; c < 2 * n; c++) aug[r][c] -= factor * aug[col][c];
+        }
+      }
+      return aug.map((row) => row.slice(n));
+    }
+
+    function directParameterSEs(fit, size) {
+      const se = Array(size + (fit.estimateCenter ? 1 : 0)).fill(NaN);
+      if (!fit.directEvaluate) return se;
+      const theta = [...fit.ar, ...fit.ma, ...(fit.sar ?? []), ...(fit.sma ?? [])];
+      const lossAt = (vec) => fit.directEvaluate(vec, false)?.loss ?? Infinity;
+      const f0 = fit.loss;
+      const shift = (i, di, j = -1, dj = 0) => theta.map((v, k) => v + (k === i ? di : 0) + (k === j ? dj : 0));
+      const diag = Array(size).fill(NaN);
+      const steps = Array(size).fill(1e-3);
+      const centered = Array(size).fill(false);
+      for (let i = 0; i < size; i++) {
+        let done = false;
+        for (const h of [1e-3, 2e-4]) {
+          const fp = lossAt(shift(i, h));
+          const fm = lossAt(shift(i, -h));
+          if (Number.isFinite(fp) && Number.isFinite(fm)) {
+            diag[i] = (fp + fm - 2 * f0) / (h * h);
+            steps[i] = h;
+            centered[i] = true;
+            done = true;
+            break;
+          }
+        }
+        if (!done) {
+          const h = 2e-4;
+          const dir = theta[i] >= 0 ? -1 : 1;
+          const f1 = lossAt(shift(i, dir * h));
+          const f2 = lossAt(shift(i, 2 * dir * h));
+          if (Number.isFinite(f1) && Number.isFinite(f2)) {
+            diag[i] = (f0 - 2 * f1 + f2) / (h * h);
+            steps[i] = h;
+          }
+        }
+      }
+      const solveSubset = (indices) => {
+        const m = indices.length;
+        if (!m) return null;
+        const H = matrix(m, (a, b) => {
+          const i = indices[a];
+          const j = indices[b];
+          if (a === b) return diag[i];
+          if (a > b) return 0;
+          const hi = steps[i];
+          const hj = steps[j];
+          for (const factor of [1, 0.5]) {
+            const di = hi * factor;
+            const dj = hj * factor;
+            const pp = lossAt(shift(i, di, j, dj));
+            const pm = lossAt(shift(i, di, j, -dj));
+            const mp = lossAt(shift(i, -di, j, dj));
+            const mm = lossAt(shift(i, -di, j, -dj));
+            if (Number.isFinite(pp) && Number.isFinite(pm) && Number.isFinite(mp) && Number.isFinite(mm)) {
+              return (pp - pm - mp + mm) / (4 * di * dj);
+            }
+          }
+          return 0;
+        });
+        for (let a = 0; a < m; a++) for (let b = 0; b < a; b++) H[a][b] = H[b][a];
+        const inv = invertMatrix(H);
+        if (!inv) return null;
+        for (let a = 0; a < m; a++) if (!(inv[a][a] > 0) || !Number.isFinite(inv[a][a])) return null;
+        return { indices, inv };
+      };
+      let active = [];
+      for (let i = 0; i < size; i++) if (Number.isFinite(diag[i]) && diag[i] > 1e-6) active.push(i);
+      let solved = solveSubset(active);
+      if (!solved && active.length > 1) {
+        const interior = active.filter((i) => Math.abs(theta[i]) < .995);
+        if (interior.length) solved = solveSubset(interior);
+      }
+      if (solved) {
+        for (let a = 0; a < solved.indices.length; a++) {
+          se[solved.indices[a]] = Math.sqrt(solved.inv[a][a]);
+        }
+      }
+      if (fit.estimateCenter) {
+        let varMu = fit.sigma2 * fit.scale ** 2 / fit.information;
+        if (solved) {
+          const gradMu = solved.indices.map((i) => {
+            if (!centered[i]) return 0;
+            const h = steps[i];
+            const up = fit.directEvaluate(shift(i, h), true);
+            const down = fit.directEvaluate(shift(i, -h), true);
+            return up && down ? fit.scale * (up.center - down.center) / (2 * h) : 0;
+          });
+          const extra = dot(gradMu, solved.inv.map((row) => dot(row, gradMu)));
+          if (Number.isFinite(extra) && extra >= 0) varMu += extra;
+        }
+        if (Number.isFinite(varMu) && varMu >= 0) se[size] = Math.sqrt(varMu);
+      }
+      return se;
+    }
+
+    function coefficientRows(fit) {
+      const { x, objective, evaluate, ar, ma, sar = [], sma = [], scale, offset, center, estimateCenter } = fit;
+      const size = x.length;
+      const step = .001;
+      const shift = (i, a, j, b) => x.map((value, k) => value + (k === i ? a * step : 0) + (k === j ? b * step : 0));
+      const base = objective(x);
+      const hessian = matrix(size, (i, j) => i === j
+        ? (objective(shift(i, 1)) + objective(shift(i, -1)) - 2 * base) / step ** 2
+        : (objective(shift(i, 1, j, 1)) - objective(shift(i, 1, j, -1)) - objective(shift(i, -1, j, 1)) + objective(shift(i, -1, j, -1))) / (4 * step ** 2));
+      const augmented = hessian.map((row, i) => [...row, ...row.map((_, j) => Number(i === j))]);
+      let valid = true;
+      for (let i = 0; i < size; i++) {
+        const pivot = augmented[i][i];
+        if (!(pivot > 1e-7) || !Number.isFinite(pivot)) { valid = false; break; }
+        augmented[i] = augmented[i].map((value) => value / pivot);
+        for (let j = 0; j < size; j++) {
+          if (j === i) continue;
+          const factor = augmented[j][i];
+          augmented[j] = augmented[j].map((value, k) => value - factor * augmented[i][k]);
+        }
+      }
+      const inverse = augmented.map((row) => row.slice(size));
+      const subscripts = ["₁", "₂", "₃"];
+      const seasonalSuffix = fit.s > 1 ? ` (s=${fit.s})` : "";
+      const names = [
+        ...ar.map((_, i) => `φ${subscripts[i]} · 자기회귀`),
+        ...ma.map((_, i) => `θ${subscripts[i]} · 이동평균`),
+        ...sar.map((_, i) => `Φ${subscripts[i]} · 계절 자기회귀${seasonalSuffix}`),
+        ...sma.map((_, i) => `Θ${subscripts[i]} · 계절 이동평균${seasonalSuffix}`),
+      ];
+      const coefficients = [...ar, ...ma, ...sar, ...sma];
+      const totalD = fit.d + (fit.D ?? 0);
+      if (estimateCenter) {
+        names.push(totalD ? "μ · 차분 평균(드리프트)" : "μ · 평균");
+        coefficients.push(offset + scale * center);
+      }
+      const parameterValues = (state) => state
+        ? [...state.ar, ...state.ma, ...(state.sar ?? []), ...(state.sma ?? []), offset + scale * state.center]
+        : null;
+      const derivatives = x.map((_, i) => {
+        const up = parameterValues(evaluate(shift(i, 1)));
+        const down = parameterValues(evaluate(shift(i, -1)));
+        if (!up || !down) { valid = false; return coefficients.map(() => 0); }
+        return coefficients.map((_, j) => (up[j] - down[j]) / (2 * step));
+      });
+      const variances = names.map((_, i) => {
+        const gradient = derivatives.map((derivative) => derivative[i]);
+        return dot(gradient, inverse.map((row) => dot(row, gradient)))
+          + (i === size ? fit.sigma2 * scale ** 2 / fit.information : 0);
+      });
+      const fallbackSEs = !valid || variances.some((v) => !(v >= 0) || !Number.isFinite(v))
+        ? directParameterSEs(fit, size)
+        : null;
+      return names.map((name, i) => {
+        const se = valid && variances[i] >= 0 && Number.isFinite(variances[i])
+          ? Math.sqrt(variances[i])
+          : (fallbackSEs ? fallbackSEs[i] : NaN);
+        return [name, displayNumber(coefficients[i]), Number.isFinite(se) && se >= 0 ? displayNumber(se) : "—"];
+      });
+    }
+
+    function forecastArima(fit, horizon, level) {
+      const { transition, state, noise, scale, offset, center, d, D = 0, s = 12, forecastVariance } = fit;
+      const delta = diffPoly(d, D, s);
+      const r = state.length;
+      const m = delta.length;
+      const total = r + m;
+      const constant = offset + scale * center;
+      const raw = fit.raw ?? fit.layers[0];
+      let curZ = new Float64Array(total);
+      for (let i = 0; i < r; i++) curZ[i] = state[i];
+      for (let k = 0; k < m; k++) curZ[r + k] = raw[raw.length - 1 - k];
+
+      const weights = new Float64Array(total);
+      weights[0] = scale;
+      for (let k = 0; k < m; k++) weights[r + k] = delta[k];
+
+      let cov = new Float64Array(total * total);
+      for (let i = 0; i < r; i++) {
+        for (let j = 0; j < r; j++) cov[i * total + j] = fit.covariance[i][j] * forecastVariance;
+      }
+      const arVec = Float64Array.from({ length: r }, (_, i) => transition[i][0] ?? 0);
+      const z = { 80: 1.2815515655, 95: 1.9599639845, 99: 2.5758293035 }[level];
+      const results = [];
+
+      for (let h = 0; h < horizon; h++) {
+        let mean = constant;
+        for (let i = 0; i < total; i++) mean += weights[i] * curZ[i];
+        let variance = 0;
+        for (let i = 0; i < total; i++) {
+          const wi = weights[i];
+          if (wi === 0) continue;
+          let rowSum = 0;
+          const off = i * total;
+          for (let j = 0; j < total; j++) rowSum += cov[off + j] * weights[j];
+          variance += wi * rowSum;
+        }
+        const margin = z * Math.sqrt(Math.max(0, variance));
+        results.push({ mean, low: mean - margin, high: mean + margin });
+
+        const nextZ = new Float64Array(total);
+        for (let i = 0; i < r; i++) nextZ[i] = arVec[i] * curZ[0] + (i + 1 < r ? curZ[i + 1] : 0);
+        if (m > 0) {
+          nextZ[r] = mean;
+          for (let k = 1; k < m; k++) nextZ[r + k] = curZ[r + k - 1];
+        }
+        curZ = nextZ;
+
+        const tmp = new Float64Array(total * total);
+        for (let j = 0; j < total; j++) {
+          const c0 = cov[j];
+          for (let i = 0; i < r; i++) {
+            tmp[i * total + j] = arVec[i] * c0 + (i + 1 < r ? cov[(i + 1) * total + j] : 0);
+          }
+          if (m > 0) {
+            let rowVal = scale * c0;
+            for (let k = 0; k < m; k++) rowVal += delta[k] * cov[(r + k) * total + j];
+            tmp[r * total + j] = rowVal;
+            for (let k = 1; k < m; k++) tmp[(r + k) * total + j] = cov[(r + k - 1) * total + j];
+          }
+        }
+        const nextCov = new Float64Array(total * total);
+        for (let i = 0; i < total; i++) {
+          const off = i * total;
+          const t0 = tmp[off];
+          for (let j = 0; j < r; j++) {
+            nextCov[off + j] = t0 * arVec[j] + (j + 1 < r ? tmp[off + j + 1] : 0)
+              + (i < r ? noise[i] * noise[j] * forecastVariance : 0);
+          }
+          if (m > 0) {
+            let colVal = scale * t0;
+            for (let k = 0; k < m; k++) colVal += delta[k] * tmp[off + r + k];
+            nextCov[off + r] = colVal;
+            for (let k = 1; k < m; k++) nextCov[off + r + k] = tmp[off + r + k - 1];
+          }
+        }
+        cov = nextCov;
+      }
+      return results;
+    }
+
+    function chiSquareTail(statistic, df) {
+      const x = statistic / 2;
+      if (x === 0) return 1;
+      const root = Math.sqrt(x);
+      const t = 1 / (1 + .3275911 * root);
+      const exp = Math.exp(-x);
+      const odd = df % 2;
+      let result = odd ? t * (.254829592 + t * (-.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * exp : exp;
+      let logTerm = odd ? Math.log(2 * root / Math.sqrt(Math.PI)) - x : Math.log(x) - x;
+      for (let k = odd ? 1 : 2; k < df; k += 2) {
+        result += Math.exp(logTerm);
+        logTerm += Math.log(x / (k / 2 + 1));
+      }
+      return Math.min(1, result);
+    }
+
+    const adfCriticalTable = {
+      tau1: [[-2.66, -1.95, -1.60], [-2.62, -1.95, -1.61], [-2.60, -1.95, -1.61], [-2.58, -1.95, -1.62], [-2.58, -1.95, -1.62], [-2.58, -1.95, -1.62]],
+      tau2: [[-3.75, -3.00, -2.63], [-3.58, -2.93, -2.60], [-3.51, -2.89, -2.58], [-3.46, -2.88, -2.57], [-3.44, -2.87, -2.57], [-3.43, -2.86, -2.57]],
+      phi1: [[7.88, 5.18, 4.12], [7.06, 4.86, 3.94], [6.70, 4.71, 3.86], [6.52, 4.63, 3.81], [6.47, 4.61, 3.79], [6.43, 4.59, 3.78]],
+      tau3: [[-4.38, -3.60, -3.24], [-4.15, -3.50, -3.18], [-4.04, -3.45, -3.15], [-3.99, -3.43, -3.13], [-3.98, -3.42, -3.13], [-3.96, -3.41, -3.12]],
+      phi2: [[8.21, 5.68, 4.67], [7.02, 5.13, 4.31], [6.50, 4.88, 4.16], [6.22, 4.75, 4.07], [6.15, 4.71, 4.05], [6.09, 4.68, 4.03]],
+      phi3: [[10.61, 7.24, 5.91], [9.31, 6.73, 5.61], [8.73, 6.49, 5.47], [8.43, 6.49, 5.47], [8.34, 6.30, 5.36], [8.27, 6.25, 5.34]],
+    };
+
+    function adfCriticalValues(nobs) {
+      const row = nobs < 25 ? 0 : nobs < 50 ? 1 : nobs < 100 ? 2 : nobs < 250 ? 3 : nobs < 500 ? 4 : 5;
+      return Object.fromEntries(Object.entries(adfCriticalTable).map(([key, rows]) => [key, rows[row]]));
+    }
+
+    function olsQR(columns, y) {
+      const n = y.length;
+      const p = columns.length;
+      if (p === 0) {
+        const residuals = Array.from(y);
+        const rss = residuals.reduce((sum, value) => sum + value * value, 0);
+        return { beta: [], se: [], tstat: [], residuals, rss, df: n, sigma2: n > 0 ? rss / n : NaN };
+      }
+      if (n <= p) return null;
+      const A = columns.map((col) => Float64Array.from(col));
+      const b = Float64Array.from(y);
+      const colNorms = A.map((col) => {
+        let s = 0;
+        for (let i = 0; i < n; i++) s += col[i] * col[i];
+        return Math.sqrt(s);
+      });
+      for (let j = 0; j < p; j++) {
+        const col = A[j];
+        let normSq = 0;
+        for (let i = j; i < n; i++) normSq += col[i] * col[i];
+        const norm = Math.sqrt(normSq);
+        if (!(norm > 1e-12 * Math.max(1, colNorms[j])) || !Number.isFinite(norm)) return null;
+        const alpha = col[j] >= 0 ? -norm : norm;
+        const v = new Float64Array(n - j);
+        v[0] = col[j] - alpha;
+        for (let i = j + 1; i < n; i++) v[i - j] = col[i];
+        let vNormSq = 0;
+        for (let i = 0; i < v.length; i++) vNormSq += v[i] * v[i];
+        if (!(vNormSq > 0)) continue;
+        const invV = 2 / vNormSq;
+        col[j] = alpha;
+        for (let i = j + 1; i < n; i++) col[i] = 0;
+        for (let c = j + 1; c < p; c++) {
+          const ac = A[c];
+          let d = 0;
+          for (let i = 0; i < v.length; i++) d += v[i] * ac[j + i];
+          const s = d * invV;
+          for (let i = 0; i < v.length; i++) ac[j + i] -= s * v[i];
+        }
+        let db = 0;
+        for (let i = 0; i < v.length; i++) db += v[i] * b[j + i];
+        const sb = db * invV;
+        for (let i = 0; i < v.length; i++) b[j + i] -= sb * v[i];
+      }
+      const beta = new Float64Array(p);
+      for (let r = p - 1; r >= 0; r--) {
+        let sum = b[r];
+        for (let c = r + 1; c < p; c++) sum -= A[c][r] * beta[c];
+        beta[r] = sum / A[r][r];
+      }
+      const residuals = new Array(n);
+      let rss = 0;
+      for (let i = 0; i < n; i++) {
+        let fitVal = 0;
+        for (let c = 0; c < p; c++) fitVal += columns[c][i] * beta[c];
+        const r = y[i] - fitVal;
+        residuals[i] = r;
+        rss += r * r;
+      }
+      const df = n - p;
+      const sigma2 = rss / df;
+      const invR = Array.from({ length: p }, () => new Float64Array(p));
+      for (let k = 0; k < p; k++) {
+        invR[k][k] = 1 / A[k][k];
+        for (let r = k - 1; r >= 0; r--) {
+          let sum = 0;
+          for (let c = r + 1; c <= k; c++) sum -= A[c][r] * invR[c][k];
+          invR[r][k] = sum / A[r][r];
+        }
+      }
+      const se = new Float64Array(p);
+      const tstat = new Float64Array(p);
+      for (let j = 0; j < p; j++) {
+        let diag = 0;
+        for (let k = j; k < p; k++) diag += invR[j][k] * invR[j][k];
+        se[j] = Math.sqrt(Math.max(0, sigma2 * diag));
+        tstat[j] = se[j] > 0 ? beta[j] / se[j] : NaN;
+      }
+      return { beta: Array.from(beta), se: Array.from(se), tstat: Array.from(tstat), residuals, rss, df, sigma2 };
+    }
+
+    function adfMaxLag(length, type) {
+      const baseCols = type === "none" ? 1 : type === "drift" ? 2 : 3;
+      return Math.min(24, Math.floor((length - 3 - baseCols) / 2));
+    }
+
+    function adfDesign(values, type, lags, startLag = lags) {
+      const nDiff = values.length - 1;
+      const sample = nDiff - startLag;
+      const diff = new Float64Array(nDiff);
+      for (let i = 0; i < nDiff; i++) diff[i] = values[i + 1] - values[i];
+      const y = new Float64Array(sample);
+      const lag1 = new Float64Array(sample);
+      const ones = new Float64Array(sample).fill(1);
+      const tt = new Float64Array(sample);
+      const diffLags = Array.from({ length: lags }, () => new Float64Array(sample));
+      for (let i = 0; i < sample; i++) {
+        const idx = startLag + i;
+        y[i] = diff[idx];
+        lag1[i] = values[idx];
+        tt[i] = idx + 1;
+        for (let j = 0; j < lags; j++) diffLags[j][i] = diff[idx - j - 1];
+      }
+      const columns = [];
+      const names = [];
+      if (type !== "none") {
+        columns.push(ones);
+        names.push("상수항 (Intercept)");
+      }
+      const lag1Index = columns.length;
+      columns.push(lag1);
+      names.push("Yₜ₋₁ (z.lag.1)");
+      if (type === "trend") {
+        columns.push(tt);
+        names.push("선형추세 (tt)");
+      }
+      const sub = (num) => String(num).replace(/\d/g, (d) => "₀₁₂₃₄₅₆₇₈₉"[d]);
+      for (let j = 0; j < lags; j++) {
+        columns.push(diffLags[j]);
+        names.push(`ΔYₜ₋${sub(j + 1)}`);
+      }
+      return { y, columns, names, lag1Index, ones, diffLags, sample };
+    }
+
+    function adfTest(values, type = "trend", lags = 0) {
+      const baseCols = type === "none" ? 1 : type === "drift" ? 2 : 3;
+      if (!Number.isInteger(lags) || lags < 0) throw new Error("추가 시차 k는 0 이상의 정수로 입력하세요.");
+      const maxLag = adfMaxLag(values.length, type);
+      if (maxLag < 0) throw new Error(`이 모형으로 단위근 검정을 수행하려면 관측값이 최소 ${baseCols + 3}개 필요합니다.`);
+      if (lags > maxLag) throw new Error(`현재 계열 길이에서는 추가 시차 k를 0~${maxLag} 범위로 입력하세요.`);
+      const design = adfDesign(values, type, lags, lags);
+      const fit = olsQR(design.columns, design.y);
+      if (!fit) throw new Error("상수열이거나 설명변수가 선형 종속이어서 단위근 검정을 계산할 수 없습니다.");
+      const yMean = type === "none" ? 0 : average(Array.from(design.y));
+      const tss = Array.from(design.y).reduce((sum, value) => sum + (value - yMean) ** 2, 0);
+      if (!(fit.sigma2 > 1e-28) || !Number.isFinite(fit.tstat[design.lag1Index])) {
+        throw new Error("회귀 잔차 분산이 0에 가까워(완전 선형 또는 상수열) 단위근 검정 통계량을 계산할 수 없습니다.");
+      }
+      const r2 = tss > 0 ? 1 - fit.rss / tss : 0;
+      const dfTotal = type === "none" ? design.sample : design.sample - 1;
+      const adjR2 = dfTotal > 0 ? 1 - (1 - r2) * (dfTotal / fit.df) : 0;
+      const crit = adfCriticalValues(values.length - 1);
+      const tau = fit.tstat[design.lag1Index];
+      const stats = [];
+      if (type === "none") {
+        stats.push({ key: "tau1", label: "τ₁ (tau1)", hypothesis: "H₀: a = 0 (단위근)", value: tau, critical: crit.tau1, tail: "left" });
+      } else if (type === "drift") {
+        const res0 = olsQR(design.diffLags, design.y);
+        const phi1 = res0 ? Math.max(0, ((res0.rss - fit.rss) / 2) / fit.sigma2) : NaN;
+        stats.push(
+          { key: "tau2", label: "τ₂ (tau2)", hypothesis: "H₀: a = 0 (단위근)", value: tau, critical: crit.tau2, tail: "left" },
+          { key: "phi1", label: "φ₁ (phi1)", hypothesis: "H₀: c′ = a = 0", value: phi1, critical: crit.phi1, tail: "right" },
+        );
+      } else {
+        const res02 = olsQR(design.diffLags, design.y);
+        const res03 = olsQR([design.ones, ...design.diffLags], design.y);
+        const phi2 = res02 ? Math.max(0, ((res02.rss - fit.rss) / 3) / fit.sigma2) : NaN;
+        const phi3 = res03 ? Math.max(0, ((res03.rss - fit.rss) / 2) / fit.sigma2) : NaN;
+        stats.push(
+          { key: "tau3", label: "τ₃ (tau3)", hypothesis: "H₀: a = 0 (단위근)", value: tau, critical: crit.tau3, tail: "left" },
+          { key: "phi2", label: "φ₂ (phi2)", hypothesis: "H₀: c′ = m′ = a = 0", value: phi2, critical: crit.phi2, tail: "right" },
+          { key: "phi3", label: "φ₃ (phi3)", hypothesis: "H₀: m′ = a = 0", value: phi3, critical: crit.phi3, tail: "right" },
+        );
+      }
+      const coefficients = design.names.map((name, i) => ({ name, estimate: fit.beta[i], se: fit.se[i], t: fit.tstat[i] }));
+      return {
+        type, lags, nobs: design.sample, df: fit.df, rse: Math.sqrt(fit.sigma2), r2, adjR2,
+        stats, coefficients, residuals: fit.residuals, tau, primary: stats[0],
+      };
+    }
+
+    function selectAdfLag(values, type = "trend", criterion = "AIC") {
+      const hardMax = adfMaxLag(values.length, type);
+      if (hardMax <= 0) return 0;
+      const maxLag = Math.min(hardMax, Math.max(1, Math.floor(12 * (values.length / 100) ** .25)));
+      let bestLag = 0;
+      let bestScore = Infinity;
+      for (let lag = 0; lag <= maxLag; lag++) {
+        const design = adfDesign(values, type, lag, maxLag);
+        const fit = olsQR(design.columns, design.y);
+        if (!fit || !(fit.rss > 0)) continue;
+        const n = design.sample;
+        const k = design.columns.length + 1;
+        const penalty = criterion === "BIC" ? Math.log(n) * k : 2 * k;
+        const score = n * Math.log(fit.rss / n) + penalty;
+        if (score < bestScore) {
+          bestScore = score;
+          bestLag = lag;
+        }
+      }
+      return bestLag;
+    }
+
+    const analysisSelect = byId("arima-series");
+    const analysisForm = byId("arima-form");
+    const meanSwitch = byId("arima-mean");
+    const dashboardTabs = [...document.querySelectorAll(".dashboard-tabs [role=tab]")];
+    const labPlots = new Map();
+    const displayNumber = (value) => Number.isFinite(value) ? Number(value.toPrecision(6)).toString() : "—";
+    const labValue = (name) => Number(byId(`arima-${name}`).value);
+    const modelName = ({ p, d, q, P = 0, D = 0, Q = 0, s = 1 }) =>
+      (P || D || Q) ? `ARIMA(${p}, ${d}, ${q})(${P}, ${D}, ${Q})[${s}]` : `ARIMA(${p}, ${d}, ${q})`;
+    let fitted = null;
+    let analysisVersion = 0;
+    let recommendation = null;
+    let comparisonJob = null;
+    let adfType = "trend";
+
+    function currentPeriod() {
+      const raw = byId("arima-s").value;
+      const value = Number(raw);
+      return raw !== "" && Number.isInteger(value) && value >= 2 && value <= 52 ? value : null;
+    }
+
+    function isSeasonalMode() {
+      const D = byId("arima-D").value === "" ? 0 : labValue("D");
+      const P = byId("arima-P").value === "" ? 0 : labValue("P");
+      const Q = byId("arima-Q").value === "" ? 0 : labValue("Q");
+      return D > 0 || P > 0 || Q > 0;
+    }
+
+    function syncPeriodLabels() {
+      const s = currentPeriod() ?? 12;
+      byId("plot-seasonal-1").textContent = `계절차분 (s=${s})`;
+      byId("id-lag-3s").textContent = `3주기 (${Math.min(120, 3 * s)})`;
+      byId("id-lag-4s").textContent = `4주기 (${Math.min(120, 4 * s)})`;
+      byId("adf-seasonal-opt1").textContent = `계절차분 (Δ${toSubscript(s)})`;
+    }
+
+    function setAdfType(type) {
+      adfType = type;
+      for (const button of document.querySelectorAll("[data-adf-type]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.adfType === type));
+      }
+    }
+
+    function setMean(included) {
+      meanSwitch.setAttribute("aria-checked", String(included));
+      meanSwitch.textContent = included ? "ON" : "OFF";
+      const stateEl = byId("arima-mean-state");
+      if (stateEl) stateEl.textContent = included ? "포함 (ON)" : "제외 (OFF)";
+    }
+
+    function selectionMessage(message = "") {
+      const status = byId("arima-selection");
+      status.textContent = message;
+      status.hidden = !message;
+    }
+
+    function stopComparison() {
+      comparisonJob?.abort();
+      comparisonJob = null;
+    }
+
+    function stopRecommendation(message = "") {
+      recommendation?.abort();
+      recommendation = null;
+      stopComparison();
+      byId("arima-auto").disabled = false;
+      selectionMessage(message);
+    }
+
+    async function selectDefaultOrder(mode = "auto") {
+      const series = view?.series[analysisSelect.selectedIndex];
+      if (!series || series.values.length < 5 || series.values.some((point) => !point)) return;
+      const values = series.values.map(({ value }) => value);
+      const period = currentPeriod();
+      let seasonal = null;
+      let autoDetectedSeasonal = false;
+
+      if (mode === "seasonal") {
+        const D = labValue("D");
+        if (!Number.isInteger(D) || D < 0 || D > 2 || !period || values.length - D * period < 5) {
+          selectionMessage("유효한 계절차분 D(0~2)와 계절 주기 s(2~52)를 입력하세요.");
+          return;
+        }
+        seasonal = { D, s: period };
+      } else if (mode === "auto") {
+        const s = period ?? 12;
+        const detected = detectSeasonality(values, s);
+        if (detected.seasonal) {
+          seasonal = { D: detected.D, s: detected.s };
+          autoDetectedSeasonal = true;
+        }
+      }
+
+      stopRecommendation();
+      const controller = new AbortController();
+      recommendation = controller;
+
+      const initD = seasonal ? seasonal.D : 0;
+      const initS = seasonal ? seasonal.s : (period ?? 12);
+      const initRegD = selectDiffOrder(values, initD, initS);
+      const initMean = initRegD === 0 && initD <= 1;
+
+      byId("arima-d").value = initRegD;
+      byId("arima-D").value = initD;
+      byId("arima-s").value = initS;
+      byId("arima-p").value = 0;
+      byId("arima-q").value = seasonal ? 1 : 0;
+      byId("arima-P").value = 0;
+      byId("arima-Q").value = seasonal ? 1 : 0;
+      syncPeriodLabels();
+      setMean(initMean);
+      identify();
+
+      // Immediate baseline fit so the app is fitted as soon as the file loads
+      try {
+        const baseQ = seasonal ? 1 : 0;
+        const baseSQ = seasonal ? 1 : 0;
+        let quickFit = null;
+        try {
+          quickFit = fitArima(values, 0, initRegD, baseQ, initMean, 0, initD, baseSQ, initS);
+        } catch {
+          byId("arima-q").value = 0;
+          byId("arima-Q").value = 0;
+          quickFit = fitArima(values, 0, initRegD, 0, initMean, 0, initD, 0, initS);
+        }
+        renderFit(quickFit);
+      } catch {}
+
+      const total = seasonal ? 36 : 16;
+      const prefix = seasonal
+        ? (autoDetectedSeasonal ? `계절성 자동 감지(s=${seasonal.s}, D=${seasonal.D}) · 최적 모형 탐색 중` : `계절 ARIMA(D=${seasonal.D}, s=${seasonal.s}) 최적 모형 탐색 중`)
+        : "최적 ARIMA 모형 탐색 중";
+      selectionMessage(`${prefix} · 0/${total}`);
+
+      const result = await backgroundRecommendation(values, (count, maxCount = total) => {
+        if (!controller.signal.aborted) {
+          selectionMessage(`${prefix} · ${count}/${maxCount}`);
+        }
+      }, controller.signal, seasonal);
+      if (controller.signal.aborted) return;
+      recommendation = null;
+      if (!result?.best) {
+        identify();
+        if (result) renderComparison(result.candidates, null);
+        selectionMessage("자동으로 적합할 수 있는 후보 모형이 없습니다.");
+        return;
+      }
+      const { best, mean, candidates } = result;
+      byId("arima-p").value = best.p;
+      byId("arima-d").value = best.d;
+      byId("arima-q").value = best.q;
+      byId("arima-P").value = best.P ?? 0;
+      byId("arima-D").value = best.D ?? 0;
+      byId("arima-Q").value = best.Q ?? 0;
+      if (best.s && best.s > 1) byId("arima-s").value = best.s;
+      syncPeriodLabels();
+      setMean(mean);
+      identify();
+      try {
+        const bestFit = fitArima(values, best.p, best.d, best.q, mean, best.P ?? 0, best.D ?? 0, best.Q ?? 0, best.s ?? initS);
+        renderFit(bestFit);
+        const diffLen = values.length - best.d - (best.D ?? 0) * (best.s ?? initS);
+        byId("arima-status").textContent = `${modelName(bestFit)} 자동 적합 완료 · 가우스 최대우도 · 차분 후 ${diffLen}개`;
+      } catch {}
+      renderComparison(candidates, (cand) => fitArima(values, cand.p, cand.d, cand.q, mean, cand.P ?? 0, cand.D ?? 0, cand.Q ?? 0, cand.s ?? initS));
+      selectionMessage(
+        `${autoDetectedSeasonal ? "계절성 자동 추천" : "자동 추천"} ${modelName(best)} 적합 완료 · 최소 AICc ${displayNumber(best.aicc)}`,
+      );
+    }
+
+    function openDashboardTab(selected, focus = false) {
+      for (const tab of dashboardTabs) {
+        const active = tab === selected;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        byId(tab.getAttribute("aria-controls")).hidden = !active;
+      }
+      if (focus) selected.focus();
+      requestAnimationFrame(() => {
+        if (selected.id === "tab-plot") drawChart();
+        else labPlots.forEach((draw) => draw());
+      });
+    }
+
+    for (const [index, tab] of dashboardTabs.entries()) {
+      tab.addEventListener("click", () => openDashboardTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        const length = dashboardTabs.length;
+        const targets = {
+          ArrowLeft: (index + length - 1) % length,
+          ArrowUp: (index + length - 1) % length,
+          ArrowRight: (index + 1) % length,
+          ArrowDown: (index + 1) % length,
+          Home: 0,
+          End: length - 1,
+        };
+        if (!Object.hasOwn(targets, event.key)) return;
+        event.preventDefault();
+        openDashboardTab(dashboardTabs[targets[event.key]], true);
+      });
+    }
+    document.querySelectorAll("[data-open-model]").forEach((button) => {
+      button.addEventListener("click", () => openDashboardTab(byId("tab-model"), true));
+    });
+
+    function showFitPanels(ready) {
+      for (const id of ["arima-results", "residuals-results", "forecast-results", "sidebar-model-box"]) byId(id).hidden = !ready;
+      for (const id of ["residuals-empty", "forecast-empty"]) byId(id).hidden = ready;
+      if (!ready) syncContextBar();
+    }
+
+    function updateAnalysisSeries() {
+      analysisSelect.replaceChildren(...(view?.series ?? []).map(({ name }, i) => new Option(name, i)));
+      analysisSelect.disabled = !view;
+      resetSeriesAnalysis();
+    }
+
+    function resetSeriesAnalysis() {
+      stopRecommendation();
+      for (const key of ["p", "d", "q", "P", "D", "Q"]) byId(`arima-${key}`).value = 0;
+      byId("arima-s").value = inferSeasonalPeriod(view?.xLabels ?? [], 12);
+      byId("id-max-lag").value = "";
+      syncPeriodLabels();
+      setMean(true);
+      byId("adf-diff").value = "0";
+      byId("adf-seasonal").value = "0";
+      setAdfType("trend");
+      byId("adf-lags").value = "0";
+      byId("adf-status").textContent = "";
+      byId("adf-status").hidden = true;
+      identify();
+      selectDefaultOrder("auto");
+    }
+
+    function adfEquationHtml(type, lags) {
+      const op = (sym) => `<span class="math-op">${sym}</span>`;
+      const terms = [];
+      if (type !== "none") terms.push(`<var>c</var>&prime;`);
+      if (type === "trend") terms.push(`<var>m</var>&prime;<var>t</var>`);
+      terms.push(`<var>a</var><span class="math-thin"></span><var>Y</var><sub><var>t</var>&minus;1</sub>`);
+      if (lags === 1) {
+        terms.push(`<var>&phi;</var><sub>1</sub><span class="math-thin"></span>&Delta;<var>Y</var><sub><var>t</var>&minus;1</sub>`);
+      } else if (lags > 1) {
+        terms.push(
+          `<span class="math-sum"><span class="math-sum-top">${lags}</span><span class="math-sum-sym">&sum;</span><span class="math-sum-bot"><var>j</var>=1</span></span>`
+          + `<var>&phi;</var><sub><var>j</var></sub><span class="math-thin"></span>&Delta;<var>Y</var><sub><var>t</var>&minus;<var>j</var></sub>`,
+        );
+      }
+      terms.push(`<var>e</var><sub><var>t</var></sub>`);
+      return `&Delta;<var>Y</var><sub><var>t</var></sub>${op("=")}${terms.join(op("+"))}`;
+    }
+
+    function recommendAdfModel(target, lags) {
+      let rTrend = null;
+      let rDrift = null;
+      let rNone = null;
+      try { rTrend = adfTest(target, "trend", lags); } catch {}
+      try { rDrift = adfTest(target, "drift", lags); } catch {}
+      try { rNone = adfTest(target, "none", lags); } catch {}
+      const rej5 = (stat) => stat && (stat.tail === "left" ? stat.value < stat.critical[1] : stat.value > stat.critical[1]);
+      if (rTrend) {
+        const tau3 = rTrend.stats[0];
+        const phi3 = rTrend.stats[2];
+        if (rej5(tau3)) {
+          return {
+            recommended: "trend",
+            label: "trend (추세 + 상수항)",
+            detail: `trend 모형에서 단위근 귀무가설(H₀: a = 0)을 기각했으므로(τ₃ = ${displayNumber(tau3.value)} < 5% 임계값 ${tau3.critical[1].toFixed(2)}) trend 모형을 추천합니다. 선형추세와 정상 오차 과정으로 해석할 수 있습니다.`,
+          };
+        }
+        if (rej5(phi3)) {
+          return {
+            recommended: "trend",
+            label: "trend (추세 + 상수항)",
+            detail: `τ₃에서는 단위근을 기각하지 못했으나(τ₃ = ${displayNumber(tau3.value)}) 결합검정 φ₃에서 추세·단위근 귀무가설(H₀: m′ = a = 0)을 기각했으므로(φ₃ = ${displayNumber(phi3.value)} > 5% 임계값 ${phi3.critical[1].toFixed(2)}) trend 모형을 추천합니다.`,
+          };
+        }
+      }
+      if (rDrift) {
+        const tau2 = rDrift.stats[0];
+        const phi1 = rDrift.stats[1];
+        if (rej5(tau2)) {
+          return {
+            recommended: "drift",
+            label: "drift (상수항만 포함)",
+            detail: `${rTrend ? "trend 모형의 추세 결합검정 φ₃(H₀: m′ = a = 0)을 기각하지 못해 drift 모형으로 검정한 결과, " : ""}drift 모형에서 단위근 귀무가설(H₀: a = 0)을 기각했으므로(τ₂ = ${displayNumber(tau2.value)} < 5% 임계값 ${tau2.critical[1].toFixed(2)}) drift 모형을 추천합니다.`,
+          };
+        }
+        if (rej5(phi1)) {
+          return {
+            recommended: "drift",
+            label: "drift (상수항만 포함)",
+            detail: `${rTrend ? "trend의 φ₃를 기각하지 못해 drift로 검정했으며, " : ""}τ₂에서는 단위근을 기각하지 못했으나 결합검정 φ₁에서 상수항·단위근 귀무가설(H₀: c′ = a = 0)을 기각했으므로(φ₁ = ${displayNumber(phi1.value)} > 5% 임계값 ${phi1.critical[1].toFixed(2)}) 상수항이 유의한 drift 모형을 추천합니다.`,
+          };
+        }
+      }
+      if (rNone) {
+        const tau1 = rNone.stats[0];
+        if (rej5(tau1)) {
+          return {
+            recommended: "none",
+            label: "none (상수항·추세 없음)",
+            detail: `trend(φ₃)와 drift(φ₁)의 추세·상수항 귀무가설을 기각하지 못해 none 모형으로 검정한 결과, none 모형에서 단위근 귀무가설(H₀: a = 0)을 기각했으므로(τ₁ = ${displayNumber(tau1.value)} < 5% 임계값 ${tau1.critical[1].toFixed(2)}) none 모형을 추천합니다.`,
+          };
+        }
+        return {
+          recommended: "none",
+          label: "none (상수항·추세 없음)",
+          detail: `trend(φ₃)와 drift(φ₁)에서 추세·상수항이 유의하지 않아 none 모형으로 검정했으나, none 모형에서도 단위근 귀무가설(H₀: a = 0)을 기각하지 못했습니다(τ₁ = ${displayNumber(tau1.value)} ≥ 5% 임계값 ${tau1.critical[1].toFixed(2)}). 상수항·추세가 없는 단위근(순수 랜덤워크) 가능성이 있어 none 모형을 추천하며 차분(d ≥ 1)을 검토하세요.`,
+        };
+      }
+      return null;
+    }
+
+    function adfJudge(stat) {
+      const [c1, c5, c10] = stat.critical;
+      const reject = (c) => stat.tail === "left" ? stat.value < c : stat.value > c;
+      if (reject(c1)) return { level: 1, text: "1% 기각" };
+      if (reject(c5)) return { level: 5, text: "5% 기각" };
+      if (reject(c10)) return { level: 10, text: "10% 기각" };
+      return { level: 0, text: "기각 못함" };
+    }
+
+    function renderUnitRoot(note = "") {
+      const series = view?.series[analysisSelect.selectedIndex];
+      const missing = series?.values.some((point) => !point);
+      const hasSeries = Boolean(series && !missing);
+      byId("unitroot-empty").hidden = hasSeries;
+      byId("unitroot-results").hidden = !hasSeries;
+      if (!hasSeries) {
+        byId("unitroot-title").textContent = "단위근 검정 (ADF)";
+        byId("adf-output").hidden = true;
+        return;
+      }
+      const adfDiff = Number(byId("adf-diff").value);
+      const adfSeasonal = Number(byId("adf-seasonal").value);
+      const period = currentPeriod() ?? 12;
+      const type = adfType;
+      const targetName = (!adfDiff && !adfSeasonal) ? "원자료" : diffSeriesLabel(adfDiff, adfSeasonal, period);
+      byId("unitroot-title").textContent = `단위근 검정 (ADF) · ${targetName}`;
+      const rawValues = series.values.map(({ value }) => value);
+      const minDrop = adfDiff + adfSeasonal * period;
+      const target = rawValues.length > minDrop ? applyDifferences(rawValues, adfDiff, adfSeasonal, period) : [];
+      const maxLag = adfMaxLag(target.length, type);
+      const lagInput = byId("adf-lags");
+      lagInput.max = String(Math.max(0, maxLag));
+      byId("adf-auto-aic").disabled = maxLag < 0;
+      byId("adf-auto-bic").disabled = maxLag < 0;
+      const lags = lagInput.value === "" ? NaN : Number(lagInput.value);
+      try {
+        const result = adfTest(target, type, lags);
+        byId("adf-output").hidden = false;
+        byId("adf-status").textContent = note;
+        byId("adf-status").hidden = !note;
+        byId("adf-equation-title").textContent = `ADF 회귀 모형 · type = "${type}", lags = ${result.lags}`;
+        byId("adf-equation").innerHTML = adfEquationHtml(type, result.lags);
+        let targetDefHtml;
+        if (!adfSeasonal) {
+          targetDefHtml = adfDiff === 0
+            ? `<span class="math-inline"><var>Y</var><sub><var>t</var></sub> = <var>X</var><sub><var>t</var></sub></span> (원자료)`
+            : adfDiff === 1
+              ? `<span class="math-inline"><var>Y</var><sub><var>t</var></sub> = &Delta;<var>X</var><sub><var>t</var></sub></span> (1차 차분)`
+              : `<span class="math-inline"><var>Y</var><sub><var>t</var></sub> = &Delta;<sup>2</sup><var>X</var><sub><var>t</var></sub></span> (2차 차분)`;
+        } else {
+          const dOp = adfDiff === 0 ? "" : adfDiff === 1 ? "&Delta;" : "&Delta;<sup>2</sup>";
+          targetDefHtml = `<span class="math-inline"><var>Y</var><sub><var>t</var></sub> = ${dOp}&Delta;<sub>${period}</sub><var>X</var><sub><var>t</var></sub></span> (${targetName})`;
+        }
+        byId("adf-hypothesis").innerHTML = `${targetDefHtml} · 귀무가설 <span class="math-inline"><var>H</var><sub>0</sub>: <var>a</var> = 0</span> (단위근 존재, 비정상) · 대립가설 <span class="math-inline"><var>H</var><sub>1</sub>: <var>a</var> &lt; 0</span> (정상)`;
+
+        const rec = recommendAdfModel(target, result.lags);
+        const recBox = byId("adf-recommend");
+        if (rec) {
+          recBox.hidden = false;
+          const isCurrent = rec.recommended === type;
+          byId("adf-recommend-title").textContent = `추천 검정 모형: ${rec.label}${isCurrent ? " (현재 선택됨)" : ""}`;
+          byId("adf-recommend-detail").textContent = rec.detail;
+          const applyBtn = byId("adf-apply-recommend");
+          applyBtn.hidden = isCurrent;
+          applyBtn.textContent = `${rec.recommended} 모형으로 전환`;
+          applyBtn.dataset.applyType = rec.recommended;
+        } else {
+          recBox.hidden = true;
+        }
+
+        const primaryJudge = adfJudge(result.primary);
+        const verdictBox = byId("adf-verdict");
+        verdictBox.classList.toggle("is-stationary", primaryJudge.level === 1 || primaryJudge.level === 5);
+        verdictBox.classList.toggle("is-nonstationary", primaryJudge.level === 0);
+        if (primaryJudge.level === 1 || primaryJudge.level === 5) {
+          byId("adf-verdict-title").textContent = `단위근 귀무가설 기각 (${primaryJudge.level}% 유의수준 · ${result.primary.label} = ${displayNumber(result.primary.value)})`;
+          byId("adf-verdict-detail").textContent = (!adfDiff && !adfSeasonal)
+            ? (type === "trend"
+              ? "선형추세와 정상 오차가 결합된 과정일 가능성이 높습니다. 결정적 추세 또는 원자료 수준 모형을 검토해 보세요."
+              : "원자료가 정상 과정일 가능성이 높습니다. 차분 없이 d = 0 모형을 검토해 보세요.")
+            : adfSeasonal
+              ? `${targetName} 계열에서 단위근이 기각되었습니다. d = ${adfDiff}, D = ${adfSeasonal} (s = ${period})로 계절 ARIMA 모형 식별을 진행해 보세요.`
+              : `${targetName} 계열에서 단위근이 기각되었습니다. 추가 차분 없이 d = ${adfDiff}로 모형 식별을 진행해 보세요.`;
+        } else if (primaryJudge.level === 10) {
+          byId("adf-verdict-title").textContent = `경계 수준 (10% 기각, 5% 기각 못함 · ${result.primary.label} = ${displayNumber(result.primary.value)})`;
+          byId("adf-verdict-detail").textContent = "5% 유의수준에서는 단위근을 기각하지 못하지만 10% 수준에서는 기각합니다. 아래 회귀 잔차 SACF·SPACF와 차분 결과를 함께 확인해 보세요.";
+        } else {
+          byId("adf-verdict-title").textContent = `단위근 귀무가설 기각 못함 (${result.primary.label} = ${displayNumber(result.primary.value)})`;
+          byId("adf-verdict-detail").textContent = adfSeasonal && adfDiff === 0
+            ? "계절차분 계열에서도 단위근을 기각하지 못했습니다. 확률적 추세 가능성을 고려해 추가 1차 차분(d = 1, D = 1)을 검토해 보세요."
+            : adfDiff === 0
+              ? "10% 유의수준에서도 단위근을 기각하지 못했습니다. 확률적 추세(랜덤워크) 가능성을 고려해 차분(d ≥ 1)을 검토해 보세요. (비기각이 단위근의 존재를 증명하는 것은 아닙니다.)"
+              : adfDiff === 1
+                ? "1차 차분 계열에서도 단위근을 기각하지 못했습니다. 추가 차분 필요성이나 시차 k·모형 설정을 함께 확인해 보세요."
+                : "2차 차분 계열에서도 단위근을 기각하지 못했습니다. 추가 시차 k와 검정 모형(drift·none)을 점검해 보세요.";
+        }
+        const kpss = target.length >= 5 ? kpssLevel(target) : NaN;
+        byId("adf-kpss-note").textContent = Number.isFinite(kpss)
+          ? `참고 · KPSS 수준 정상성 검정 통계량 = ${displayNumber(kpss)} (5% 임계값 0.463 · ${kpss > .463 ? "수준 정상성 기각 → 비정상/추세 가능성" : "수준 정상성 기각 못함"})`
+          : "";
+
+        byId("adf-stats-body").replaceChildren(...result.stats.map((stat) => {
+          const judge = adfJudge(stat);
+          const row = tableRow([
+            stat.label,
+            stat.hypothesis,
+            displayNumber(stat.value),
+            ...stat.critical.map((c) => c.toFixed(2)),
+            judge.text,
+          ]);
+          row.cells[6].classList.toggle("is-rejected", judge.level > 0);
+          row.cells[6].classList.toggle("is-not-rejected", judge.level === 0);
+          return row;
+        }));
+
+        const resLen = result.residuals.length;
+        const maxResLag = Math.min(30, Math.max(1, Math.floor(10 * Math.log10(resLen))), resLen - 1);
+        const resScale = result.residuals.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1;
+        const { acf, pacf } = correlations(result.residuals.map((v) => v / resScale), maxResLag);
+        const limit = 1.959964 / Math.sqrt(resLen);
+        const sigLags = (arr) => arr.slice(1).map((v, i) => Math.abs(v) > limit ? i + 1 : 0).filter(Boolean);
+        const acfSig = sigLags(acf);
+        const pacfSig = sigLags(pacf);
+        byId("adf-residual-note").textContent = (acfSig.length || pacfSig.length)
+          ? `95% 신뢰한계(±${displayNumber(limit)}) 초과 시차 · SACF: ${acfSig.length ? acfSig.join(", ") : "없음"} · SPACF: ${pacfSig.length ? pacfSig.join(", ") : "없음"} · 잔차 자기상관이 남아 있으면 추가 시차 k를 늘려 다시 확인하세요.`
+          : `시차 1~${maxResLag} 모두 95% 신뢰한계(±${displayNumber(limit)}) 안에 있어 추가 시차 k = ${result.lags}의 회귀 잔차에 뚜렷한 자기상관이 보이지 않습니다.`;
+        showLabPlot("adf-acf", `회귀 잔차 SACF · k = ${result.lags}`, [{ values: acf.slice(1) }], { limit });
+        showLabPlot("adf-pacf", `회귀 잔차 SPACF · k = ${result.lags}`, [{ values: pacf.slice(1) }], { limit });
+
+        byId("adf-reg-summary").textContent = `사용 관측값 T = ${result.nobs}개 · 잔차 자유도 ${result.df} · 잔차 표준오차 ${displayNumber(result.rse)} · R² = ${displayNumber(result.r2)} (수정 R² = ${displayNumber(result.adjR2)})`;
+        byId("adf-coef-body").replaceChildren(...result.coefficients.map(({ name, estimate, se, t }) =>
+          tableRow([name, displayNumber(estimate), displayNumber(se), displayNumber(t)]),
+        ));
+      } catch (error) {
+        byId("adf-output").hidden = true;
+        byId("adf-status").textContent = error.message;
+        byId("adf-status").hidden = false;
+      }
+    }
+
+    function renderCorrelationPlots() {
+      const series = view?.series[analysisSelect.selectedIndex];
+      const missing = series?.values.some((point) => !point);
+      const d = labValue("d");
+      const D = labValue("D");
+      const s = currentPeriod();
+      const validD = Number.isInteger(d) && d >= 0 && d <= 2 && byId("arima-d").value !== "";
+      const validSD = Number.isInteger(D) && D >= 0 && D <= 2 && byId("arima-D").value !== "";
+      const validS = !D || s !== null;
+      const period = s ?? 12;
+      if (!series || missing || !validD || !validSD || !validS || series.values.length - d - D * period < 5) return;
+      const values = series.values.map(({ value }) => value);
+      const transformed = applyDifferences(values, d, D, period);
+      const maxAllowed = transformed.length - 1;
+      const rawLag = byId("id-max-lag").value;
+      const defaultLag = Math.min(30, Math.max(1, Math.floor(10 * Math.log10(transformed.length))), maxAllowed);
+      const autoLag = D > 0 ? Math.min(Math.max(defaultLag, Math.min(48, 3 * period)), maxAllowed) : defaultLag;
+      let lag = autoLag;
+      if (rawLag !== "") {
+        const parsed = Number(rawLag);
+        if (Number.isInteger(parsed) && parsed >= 1) lag = Math.min(parsed, maxAllowed);
+      }
+      byId("id-max-lag").max = String(maxAllowed);
+      byId("id-lag-3s").disabled = maxAllowed < period;
+      byId("id-lag-4s").disabled = maxAllowed < period;
+      const seasonalGuide = (D > 0 || isSeasonalMode() || (rawLag !== "" && lag >= period)) && s ? s : 0;
+      const guideNote = seasonalGuide ? ` · 세로 점선은 계절 주기 배수(${seasonalGuide}, ${seasonalGuide * 2}, …)입니다.` : "";
+      byId("id-corr-note").textContent = `빨간 막대는 95% 신뢰한계(점선)를 벗어난 시차이고, 초록 막대는 한계 안에 있는 시차입니다.${guideNote}`;
+      const title = (!d && !D) ? "원자료" : diffSeriesLabel(d, D, period);
+      diagnosticPlots("id", transformed, title, lag, seasonalGuide);
+    }
+
+    function identify(keepComparison = false) {
+      analysisVersion++;
+      stopComparison();
+      fitted = null;
+      labPlots.clear();
+      showFitPanels(false);
+      if (!keepComparison) byId("comparison").hidden = true;
+      const d = labValue("d");
+      const D = labValue("D");
+      const s = currentPeriod();
+      const validD = Number.isInteger(d) && d >= 0 && d <= 2 && byId("arima-d").value !== "";
+      const validSD = Number.isInteger(D) && D >= 0 && D <= 2 && byId("arima-D").value !== "";
+      const seasonalMode = isSeasonalMode();
+      const validS = !seasonalMode || s !== null;
+      const validOrder = validD && validSD && validS;
+      const totalD = (validD ? d : 0) + (validSD ? D : 0);
+      byId("arima-mean-label").textContent = totalD === 1 ? "차분 평균 μ 포함" : "평균 μ 포함";
+      const series = view?.series[analysisSelect.selectedIndex];
+      byId("arima-d").disabled = !series;
+      byId("arima-D").disabled = !series;
+      byId("arima-s").disabled = !series;
+      if (validOrder && totalD > 1 && meanSwitch.getAttribute("aria-checked") === "true") setMean(false);
+      meanSwitch.disabled = !series || !validOrder || totalD > 1;
+      const missing = series?.values.some((point) => !point);
+      const period = s ?? 12;
+      const remaining = series ? series.values.length - d - D * period : 0;
+      const ready = Boolean(series && !missing && validOrder && remaining >= 5);
+      byId("arima-fit").disabled = !ready;
+      byId("arima-compare").disabled = !ready || !!recommendation;
+      byId("arima-auto").disabled = !!recommendation || !series || missing || !validSD || !validS || (series.values.length - D * period < 5);
+      byId("arima-auto").textContent = seasonalMode ? "계절 모형 자동 추천·적합" : "자동 추천·적합";
+      byId("arima-compare").textContent = seasonalMode ? "p·q·P·Q 비교 (36개)" : "p·q 0~3 비교";
+      byId("identification").hidden = !ready;
+      byId("correlation-empty").hidden = ready;
+      const title = (!d && !D) ? "원자료" : diffSeriesLabel(d, D, period);
+      byId("identification-title").textContent = validOrder ? `SACF / SPACF · ${title}` : "SACF / SPACF";
+      byId("arima-status").textContent = !series ? "데이터 파일을 불러오세요."
+        : missing ? "이 시계열에 빈 값이나 숫자가 아닌 값이 있습니다. 값이 채워진 시계열을 선택하세요."
+        : !validD || !validSD ? "일반 차분 d와 계절차분 D는 0~2로 입력하세요."
+        : !validS ? "계절 주기 s는 2~52의 정수로 입력하세요."
+        : !ready ? `${D ? `계절차분(D=${D}, s=${period}) 후 ` : "차분 후 "}관측값이 5개 이상 필요합니다.`
+        : seasonalMode
+          ? `관측값 ${series.values.length}개 · 계절 ARIMA (주기 s = ${period}, 차분 후 ${remaining}개)${totalD >= 2 ? " · d + D ≥ 2로 μ = 0 고정" : ""} · 관측 간격이 일정하다고 가정`
+          : `관측값 ${series.values.length}개 · 비계절 ARIMA · 관측 간격이 일정하다고 가정`;
+      renderUnitRoot();
+      if (!ready) return;
+      renderCorrelationPlots();
+    }
+
+    function diagnosticPlots(prefix, values, title, customLag = null, seasonalPeriod = 0) {
+      const defaultLag = Math.min(30, Math.max(1, Math.floor(10 * Math.log10(values.length))), values.length - 1);
+      const lag = customLag ? Math.min(customLag, values.length - 1) : defaultLag;
+      const max = values.reduce((scale, value) => Math.max(scale, Math.abs(value)), 0) || 1;
+      const { acf, pacf } = correlations(values.map((value) => value / max), lag);
+      const limit = 1.959964 / Math.sqrt(values.length);
+      if (prefix === "res") showLabPlot("res-path", title, [{ values, color: "ink" }]);
+      showLabPlot(`${prefix}-acf`, `SACF · 시차 1~${lag}`, [{ values: acf.slice(1) }], { limit, seasonalPeriod });
+      showLabPlot(`${prefix}-pacf`, `SPACF · 시차 1~${lag}`, [{ values: pacf.slice(1) }], { limit, seasonalPeriod });
+    }
+
+    function showLabPlot(id, title, lines, options = {}) {
+      const canvas = byId(id);
+      labPlots.set(canvas, () => drawLabPlot(canvas, title, lines, options));
+      labPlots.get(canvas)();
+    }
+
+    function plotTones() {
+      const style = getComputedStyle(document.documentElement);
+      const tones = ["grid", "axis", "zero", "crosshair", "significant", "band", "blue", "ink"];
+      return Object.fromEntries([
+        ...tones.map((name) => [name, style.getPropertyValue(`--plot-${name}`).trim()]),
+        ...["muted", "surface"].map((name) => [name, style.getPropertyValue(`--${name}`).trim()]),
+      ]);
+    }
+
+    function drawLabPlot(canvas, title, lines, { limit, interval, labels, seasonalPeriod = 0 } = {}) {
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round((width - 2) * ratio);
+      canvas.height = Math.round((height - 2) * ratio);
+      const ctx = canvas.getContext("2d");
+      const tone = plotTones();
+      ctx.scale(ratio, ratio);
+      ctx.font = `11px ${getComputedStyle(document.body).fontFamily}`;
+      let low = Infinity;
+      let high = -Infinity;
+      for (const { values } of lines) for (const value of values) {
+        if (!Number.isFinite(value)) continue;
+        low = Math.min(low, value);
+        high = Math.max(high, value);
+      }
+      if (!Number.isFinite(low)) return;
+      if (limit) {
+        high = Math.min(1, Math.ceil(Math.max(-low, high, limit) * 4) / 4);
+        low = -high;
+      }
+      const scale = Math.max(Math.abs(low), Math.abs(high)) || 1;
+      low /= scale;
+      high /= scale;
+      const padding = limit ? 0 : Math.max((high - low) * .08, 1e-12);
+      low -= padding;
+      high += padding;
+      const ticks = Array.from({ length: 5 }, (_, i) => low + (high - low) * i / 4);
+      const left = Math.min(width / 3, 12 + Math.max(...ticks.map((tick) => ctx.measureText(displayNumber(tick * scale)).width)));
+      const right = width - 13;
+      const top = 32;
+      const bottom = height - 26;
+      const length = lines[0].values.length;
+      const x = (i) => left + (right - left) * i / Math.max(1, length - 1);
+      const y = (value) => bottom - (value / scale - low) / (high - low) * (bottom - top);
+      const segment = (fromX, fromY, toX, toY) => {
+        ctx.beginPath(); ctx.moveTo(fromX, fromY); ctx.lineTo(toX, toY); ctx.stroke();
+      };
+      ctx.fillStyle = tone.muted;
+      ctx.fillText(title, 10, 17, width - 20);
+      ctx.textAlign = "right";
+      for (const tick of ticks) {
+        const pos = y(tick * scale);
+        ctx.strokeStyle = tone.grid;
+        segment(left, pos, right, pos);
+        ctx.fillText(displayNumber(tick * scale), left - 5, pos + 3, left - 8);
+      }
+      if (limit && seasonalPeriod >= 2 && seasonalPeriod <= length) {
+        ctx.strokeStyle = tone.axis;
+        ctx.lineWidth = .8;
+        ctx.setLineDash([2, 3]);
+        for (let k = seasonalPeriod; k <= length; k += seasonalPeriod) {
+          const pos = x(k - 1);
+          segment(pos, top, pos, bottom);
+        }
+        ctx.setLineDash([]);
+        ctx.lineWidth = 1;
+      }
+      if (limit) {
+        ctx.strokeStyle = tone.significant;
+        ctx.setLineDash([4, 3]);
+        for (const bound of [-limit, limit]) segment(left, y(bound), right, y(bound));
+        ctx.setLineDash([]);
+        ctx.strokeStyle = tone.zero;
+        segment(left, y(0), right, y(0));
+      }
+      if (interval) {
+        const { start, predictions } = interval;
+        ctx.beginPath();
+        predictions.forEach(({ high }, i) => i ? ctx.lineTo(x(start + i), y(high)) : ctx.moveTo(x(start), y(high)));
+        for (let i = predictions.length - 1; i >= 0; i--) ctx.lineTo(x(start + i), y(predictions[i].low));
+        ctx.closePath(); ctx.fillStyle = tone.band; ctx.fill();
+      }
+      for (const { values, color = "blue", band = false, dashed = false } of lines) {
+        if (band) continue;
+        ctx.lineWidth = 1.7;
+        if (limit) {
+          values.forEach((value, i) => {
+            if (!Number.isFinite(value)) return;
+            ctx.strokeStyle = Math.abs(value) > limit ? tone.significant : tone[color];
+            segment(x(i), y(0), x(i), y(value));
+          });
+          continue;
+        }
+        ctx.strokeStyle = tone[color];
+        ctx.fillStyle = tone[color];
+        if (dashed) ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        values.forEach((value, i) => {
+          if (!Number.isFinite(value)) return;
+          if (Number.isFinite(values[i - 1])) ctx.lineTo(x(i), y(value));
+          else ctx.moveTo(x(i), y(value));
+        });
+        ctx.stroke();
+        if (dashed) ctx.setLineDash([]);
+      }
+      ctx.fillStyle = tone.muted;
+      ctx.textAlign = "left";
+      ctx.fillText(labels?.[0] ?? "1", left, height - 8, (right - left) / 2);
+      ctx.textAlign = "right";
+      ctx.fillText(labels?.[1] ?? String(length), right, height - 8, (right - left) / 2);
+      if (limit && seasonalPeriod >= 2 && seasonalPeriod <= length) {
+        ctx.textAlign = "center";
+        let lastX = left + 18;
+        for (let k = seasonalPeriod; k <= length; k += seasonalPeriod) {
+          const pos = x(k - 1);
+          if (pos - lastX < 20 || right - pos < 20) continue;
+          ctx.fillText(String(k), pos, height - 8);
+          lastX = pos;
+        }
+      }
+    }
+
+    function tableRow(values) {
+      const row = document.createElement("tr");
+      for (const value of values) {
+        const cell = row.insertCell();
+        if (value instanceof HTMLElement) cell.append(value);
+        else cell.textContent = value;
+      }
+      return row;
+    }
+
+    function futureLabels(horizon) {
+      const last = view.xLabels.at(-1);
+      const previous = view.xLabels.at(-2);
+      const currentMonth = monthHeader.exec(last);
+      const priorMonth = monthHeader.exec(previous ?? "");
+      if (currentMonth && priorMonth) {
+        const monthIndex = ([, year, month]) => Number(year) * 12 + Number(month) - 1;
+        const step = monthIndex(currentMonth) - monthIndex(priorMonth);
+        if (step > 0) return Array.from({ length: horizon }, (_, i) => {
+          const next = monthIndex(currentMonth) + (i + 1) * step;
+          return `${Math.floor(next / 12)}-${String(next % 12 + 1).padStart(2, "0")}`;
+        });
+      }
+      if (view.xTitle === "연도" && /^\d{4}$/.test(last) && Number(last) - Number(previous) === 1) {
+        return Array.from({ length: horizon }, (_, i) => String(Number(last) + i + 1));
+      }
+      if (view.xTitle === "관측 순서") return Array.from({ length: horizon }, (_, i) => String(view.xLabels.length + i + 1));
+      return Array.from({ length: horizon }, (_, i) => `t+${i + 1}`);
+    }
+
+    function modelEquation(fit) {
+      const { d, D = 0, s = 1, ar, ma, sar = [], sma = [], offset, scale, center, estimateCenter } = fit;
+      const mu = estimateCenter ? offset + scale * center : 0;
+      const op = (sym) => `<span class="math-op">${sym}</span>`;
+      if (!D && !sar.length && !sma.length) {
+        const intercept = mu * (1 - ar.reduce((sum, coefficient) => sum + coefficient, 0));
+        const parts = [];
+        function addTerm(coefficient, variableHtml = "") {
+          if (coefficient === 0) return;
+          const magnitude = Math.abs(coefficient);
+          const number = magnitude === 1 && variableHtml ? "" : displayNumber(magnitude);
+          const term = number && variableHtml ? `${number}<span class="math-thin"></span>${variableHtml}` : (number || variableHtml);
+          if (coefficient < 0) parts.push(parts.length ? `${op("&minus;")}${term}` : `&minus;${term}`);
+          else parts.push(parts.length ? `${op("+")}${term}` : term);
+        }
+        addTerm(intercept);
+        ar.forEach((coefficient, i) => addTerm(coefficient, `<var>w</var><sub><var>t</var>&minus;${i + 1}</sub>`));
+        addTerm(1, `<var>&varepsilon;</var><sub><var>t</var></sub>`);
+        ma.forEach((coefficient, i) => addTerm(coefficient, `<var>&varepsilon;</var><sub><var>t</var>&minus;${i + 1}</sub>`));
+        const transformHtml = [
+          `<span class="math-inline"><var>w</var><sub><var>t</var></sub> = <var>X</var><sub><var>t</var></sub></span> (원자료)`,
+          `<span class="math-inline"><var>w</var><sub><var>t</var></sub> = &Delta;<var>X</var><sub><var>t</var></sub> = <var>X</var><sub><var>t</var></sub> &minus; <var>X</var><sub><var>t</var>&minus;1</sub></span>`,
+          `<span class="math-inline"><var>w</var><sub><var>t</var></sub> = &Delta;<sup>2</sup><var>X</var><sub><var>t</var></sub> = <var>X</var><sub><var>t</var></sub> &minus; 2<var>X</var><sub><var>t</var>&minus;1</sub> + <var>X</var><sub><var>t</var>&minus;2</sub></span>`,
+        ][d];
+        const meanNoteHtml = estimateCenter
+          ? `${d ? "차분 평균" : "평균"} <span class="math-inline"><var>&mu;</var> = ${displayNumber(mu)}</span> · 상수항 <span class="math-inline"><var>c</var> = <var>&mu;</var>(1 &minus; &sum;<var>&phi;</var><sub><var>i</var></sub>) = ${displayNumber(intercept)}</span>`
+          : `<span class="math-inline"><var>&mu;</var> = 0</span>으로 고정`;
+        return {
+          transformHtml,
+          equationHtml: `<var>w</var><sub><var>t</var></sub>${op("=")}${parts.join("")}`,
+          noteHtml: `${meanNoteHtml} · <span class="math-inline"><var>&varepsilon;</var><sub><var>t</var></sub></span>는 시점 <span class="math-inline"><var>t</var></span>의 혁신(오차)`,
+        };
+      }
+
+      const polyFactor = (coeffs, lagStep, negate) => {
+        const terms = ["1"];
+        coeffs.forEach((c, i) => {
+          const eff = negate ? -c : c;
+          if (eff === 0) return;
+          const mag = Math.abs(eff);
+          const num = mag === 1 ? "" : displayNumber(mag);
+          const lag = (i + 1) * lagStep;
+          const bPow = lag === 1 ? `<var>B</var>` : `<var>B</var><sup>${lag}</sup>`;
+          const term = num ? `${num}<span class="math-thin"></span>${bPow}` : bPow;
+          terms.push(`${op(eff < 0 ? "&minus;" : "+")}${term}`);
+        });
+        return terms.length > 1 ? `(${terms.join("")})` : "";
+      };
+      const arHtml = polyFactor(ar, 1, true);
+      const sarHtml = polyFactor(sar, s, true);
+      const maHtml = polyFactor(ma, 1, false);
+      const smaHtml = polyFactor(sma, s, false);
+      const diffB = (d === 1 ? `(1${op("&minus;")}<var>B</var>)` : d === 2 ? `(1${op("&minus;")}<var>B</var>)<sup>2</sup>` : "")
+        + (D === 1 ? `(1${op("&minus;")}<var>B</var><sup>${s}</sup>)` : D === 2 ? `(1${op("&minus;")}<var>B</var><sup>${s}</sup>)<sup>2</sup>` : "");
+      const diffDelta = (d === 1 ? "&Delta;" : d === 2 ? "&Delta;<sup>2</sup>" : "")
+        + (D === 1 ? `&Delta;<sub>${s}</sub>` : D === 2 ? `&Delta;<sub>${s}</sub><sup>2</sup>` : "");
+      const transformHtml = (!d && !D)
+        ? `<span class="math-inline"><var>w</var><sub><var>t</var></sub> = <var>X</var><sub><var>t</var></sub></span> (원자료 · 계절 주기 <span class="math-inline"><var>s</var> = ${s}</span>)`
+        : `<span class="math-inline"><var>w</var><sub><var>t</var></sub> = ${diffDelta}<var>X</var><sub><var>t</var></sub> = ${diffB}<var>X</var><sub><var>t</var></sub></span>${d === 0 && D === 1 ? ` <span class="math-inline">= <var>X</var><sub><var>t</var></sub> &minus; <var>X</var><sub><var>t</var>&minus;${s}</sub></span>` : ""}`;
+      const lhsTarget = estimateCenter && mu !== 0
+        ? `(<var>w</var><sub><var>t</var></sub>${op(mu > 0 ? "&minus;" : "+")}${displayNumber(Math.abs(mu))})`
+        : `${diffB}<var>X</var><sub><var>t</var></sub>`;
+      const equationHtml = `${arHtml}${sarHtml}${lhsTarget}${op("=")}${maHtml}${smaHtml}<var>&varepsilon;</var><sub><var>t</var></sub>`;
+      const arFactor = 1 - ar.reduce((sum, c) => sum + c, 0);
+      const sarFactor = 1 - sar.reduce((sum, c) => sum + c, 0);
+      const intercept = mu * arFactor * sarFactor;
+      const totalD = d + D;
+      const meanNoteHtml = estimateCenter
+        ? `${totalD ? "차분 평균" : "평균"} <span class="math-inline"><var>&mu;</var> = ${displayNumber(mu)}</span> · 상수항 <span class="math-inline"><var>c</var> = ${displayNumber(intercept)}</span>`
+        : totalD >= 2
+          ? `<span class="math-inline"><var>d</var> + <var>D</var> = ${totalD} &ge; 2</span>이므로 선형추세가 차분으로 소거되어 <span class="math-inline"><var>&mu;</var> = 0</span>으로 고정`
+          : `<span class="math-inline"><var>&mu;</var> = 0</span>으로 고정`;
+      return {
+        transformHtml,
+        equationHtml,
+        noteHtml: `${meanNoteHtml} · <span class="math-inline"><var>B</var></span>는 후방이동연산자(<span class="math-inline"><var>B</var><var>X</var><sub><var>t</var></sub> = <var>X</var><sub><var>t</var>&minus;1</sub></span>) · <span class="math-inline"><var>&varepsilon;</var><sub><var>t</var></sub></span>는 시점 <span class="math-inline"><var>t</var></span>의 혁신(오차)`,
+      };
+    }
+
+    function renderFit(fit) {
+      fitted = fit;
+      showFitPanels(true);
+      const name = modelName(fit);
+      const sigma2 = fit.forecastVariance * fit.scale ** 2;
+      byId("fit-title").textContent = `모수 추정 · ${name}`;
+      byId("fit-summary").textContent = `로그우도 ${displayNumber(fit.logLikelihood)} · 혁신 분산 σ² ${displayNumber(sigma2)} · AIC ${displayNumber(fit.aic)} · AICc ${displayNumber(fit.aicc)} · BIC ${displayNumber(fit.bic)}`;
+      byId("metric-aicc").textContent = displayNumber(fit.aicc);
+      byId("metric-aic").textContent = displayNumber(fit.aic);
+      byId("metric-bic").textContent = displayNumber(fit.bic);
+      byId("metric-ll").textContent = displayNumber(fit.logLikelihood);
+      byId("metric-sigma2").textContent = displayNumber(sigma2);
+
+      const formula = modelEquation(fit);
+      byId("model-transform").innerHTML = formula.transformHtml;
+      byId("model-equation").innerHTML = formula.equationHtml;
+      byId("model-equation-note").innerHTML = formula.noteHtml;
+      const coefficients = coefficientRows(fit);
+      byId("coefficients").hidden = !coefficients.length;
+      byId("coefficient-body").replaceChildren(...coefficients.map(tableRow));
+
+      const raw = fit.raw ?? fit.layers[0];
+      const m = fit.d + (fit.D ?? 0) * (fit.s ?? 1);
+      const fittedSeries = new Array(raw.length).fill(null);
+      let sqErr = 0;
+      for (let t = 0; t < fit.errors.length; t++) {
+        const errOrig = fit.scale * fit.errors[t].error;
+        fittedSeries[m + t] = raw[m + t] - errOrig;
+        sqErr += errOrig * errOrig;
+      }
+      const rmse = Math.sqrt(sqErr / fit.errors.length);
+      byId("metric-rmse").textContent = displayNumber(rmse);
+      byId("sidebar-model-name").textContent = name;
+      byId("sidebar-model-meta").textContent = `AICc ${displayNumber(fit.aicc)} · RMSE ${displayNumber(rmse)}`;
+      syncContextBar();
+      byId("fitted-note").textContent = `관측값(회색 실선) · 1단계 적합값(초록 점선) · 적합 구간 ${fit.errors.length}개${m ? ` (초기 차분 ${m}개 시점 제외)` : ""} · RMSE ${displayNumber(rmse)}`;
+      showLabPlot("fitted-plot", `${name} · 관측값과 적합값`, [
+        { values: raw, color: "muted" },
+        { values: fittedSeries, color: "blue", dashed: true },
+      ], { labels: [view.xLabels[0], view.xLabels.at(-1)] });
+
+      const residuals = fit.errors.map(({ error, variance }) => error / Math.sqrt(variance) * fit.scale);
+      const resLag = fit.s > 1 ? Math.min(Math.max(24, Math.min(36, 2 * fit.s)), residuals.length - 1) : null;
+      diagnosticPlots("res", residuals, "잔차 시계열", resLag, fit.s > 1 ? fit.s : 0);
+      renderForecast();
+    }
+
+    function renderForecast() {
+      if (!fitted) return;
+      const lag = labValue("lag");
+      const horizon = labValue("h");
+      const level = labValue("level");
+      const residuals = fitted.errors.map(({ error, variance }) => error / Math.sqrt(variance));
+      const fitdf = fitted.p + fitted.q + (fitted.P ?? 0) + (fitted.Q ?? 0);
+      const df = lag - fitdf;
+      const n = residuals.length;
+      if (!Number.isInteger(lag) || df < 1 || lag >= n) {
+        byId("ljung-summary").textContent = `Ljung–Box 검정 시차를 ${fitdf + 1}~${n - 1}로 입력하세요.`;
+      } else {
+        const { acf } = correlations(residuals, lag);
+        const statistic = n * (n + 2) * acf.slice(1).reduce((sum, value, i) => sum + value ** 2 / (n - i - 1), 0);
+        byId("ljung-summary").textContent = `${modelName(fitted)} · Ljung–Box · 시차 ${lag} · Q = ${displayNumber(statistic)} · 자유도 ${df} (fitdf=${fitdf}) · p값 ${displayNumber(chiSquareTail(statistic, df))}`;
+      }
+      if (!byId("arima-h").validity.valid) return;
+      const predictions = forecastArima(fitted, horizon, level);
+      const labels = futureLabels(horizon);
+      const raw = fitted.raw ?? fitted.layers[0];
+      const minHistory = fitted.s > 1 ? Math.max(40, 3 * fitted.s) : 40;
+      const history = raw.slice(-Math.max(minHistory, horizon));
+      const blanks = Array(horizon).fill(null);
+      const padding = Array(history.length).fill(null);
+      const observed = [...history, ...blanks];
+      const predicted = [...padding.slice(1), history.at(-1), ...predictions.map(({ mean }) => mean)];
+      const band = ["low", "high"].map((field) => ({ band: true, values: [...padding, ...predictions.map((point) => point[field])] }));
+      byId("forecast-note").textContent = `${modelName(fitted)} · 최근 관측값 ${history.length}개(회색) · 점예측(초록) · 정규 혁신을 가정한 ${level}% 예측구간(음영)`;
+      showLabPlot("forecast-plot", `점예측과 ${level}% 예측구간`, [{ values: observed, color: "muted" }, { values: predicted }, ...band], {
+        interval: { start: history.length - 1, predictions: [{ low: history.at(-1), high: history.at(-1) }, ...predictions] },
+        labels: [view.xLabels.at(-history.length), labels.at(-1)],
+      });
+      byId("forecast-body").replaceChildren(...predictions.map(({ mean, low, high }, i) => tableRow([labels[i], ...[mean, low, high].map(displayNumber)])));
+    }
+
+    function analysisInput() {
+      const d = labValue("d");
+      const D = labValue("D");
+      const s = currentPeriod() ?? 12;
+      const totalD = d + D;
+      return {
+        values: view.series[analysisSelect.selectedIndex].values.map(({ value }) => value),
+        d, D, s,
+        center: totalD < 2 && meanSwitch.getAttribute("aria-checked") === "true",
+      };
+    }
+
+    analysisForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (byId("arima-fit").disabled) return;
+      stopRecommendation();
+      const { values, d, D, s, center } = analysisInput();
+      const p = labValue("p");
+      const q = labValue("q");
+      const P = labValue("P");
+      const Q = labValue("Q");
+      try {
+        renderFit(fitArima(values, p, d, q, center, P, D, Q, s));
+        const diffLen = values.length - d - D * s;
+        byId("arima-status").textContent = `${modelName(fitted)} 적합 완료 · 가우스 최대우도 · 차분 후 ${diffLen}개`;
+      } catch (error) {
+        fitted = null;
+        showFitPanels(false);
+        byId("arima-status").textContent = error.message;
+      }
+    });
+
+    function renderComparison(candidates, getFit) {
+      const metrics = ["aic", "aicc", "bic"];
+      const valid = candidates.filter(({ aic }) => Number.isFinite(aic));
+      const minima = metrics.map((metric) => Math.min(...valid.map((fit) => fit[metric])));
+      byId("comparison-body").replaceChildren(...candidates.map((candidate) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "link";
+        button.textContent = "선택";
+        button.disabled = !getFit || !Number.isFinite(candidate.aic);
+        button.setAttribute("aria-label", `${modelName(candidate)} 선택`);
+        button.addEventListener("click", () => {
+          try {
+            const fit = getFit(candidate);
+            byId("arima-p").value = fit.p;
+            byId("arima-q").value = fit.q;
+            byId("arima-P").value = fit.P ?? 0;
+            byId("arima-Q").value = fit.Q ?? 0;
+            renderFit(fit);
+            byId("arima-status").textContent = `${modelName(fit)} 적합 완료`;
+          } catch (error) {
+            byId("arima-status").textContent = error.message;
+          }
+        });
+        const row = tableRow([modelName(candidate), ...metrics.map((metric) => displayNumber(candidate[metric])), button]);
+        metrics.forEach((metric, i) => row.cells[i + 1].classList.toggle("is-minimum", candidate[metric] === minima[i]));
+        return row;
+      }));
+      const labels = ["AIC", "AICc", "BIC"];
+      byId("comparison-summary").textContent = valid.length ? metrics.map((metric, i) => {
+        const best = valid.find((candidate) => candidate[metric] === minima[i]);
+        return `최소 ${labels[i]} ${modelName(best)} (${displayNumber(minima[i])})`;
+      }).join(" · ") : "적합할 수 있는 후보 모형이 없습니다.";
+      byId("comparison").hidden = false;
+      return valid.length;
+    }
+
+    byId("arima-compare").addEventListener("click", async () => {
+      if (byId("arima-compare").disabled) return;
+      stopComparison();
+      const version = ++analysisVersion;
+      const controller = new AbortController();
+      comparisonJob = controller;
+      const { values, d, D, s, center } = analysisInput();
+      const seasonalMode = isSeasonalMode();
+      const seasonal = seasonalMode ? { D, s } : null;
+      const total = seasonalMode ? 36 : 16;
+      byId("comparison").hidden = true;
+      byId("arima-status").textContent = `후보 모형 비교 중 · 0/${total}`;
+      const candidates = await backgroundComparison(values, d, center, seasonal, (count, maxCount = total) => {
+        if (version === analysisVersion && !controller.signal.aborted) {
+          byId("arima-status").textContent = `후보 모형 비교 중 · ${count}/${maxCount}`;
+        }
+      }, controller.signal);
+      if (version !== analysisVersion || controller.signal.aborted || !candidates) return;
+      comparisonJob = null;
+      const count = renderComparison(
+        candidates,
+        (cand) => fitArima(values, cand.p, cand.d, cand.q, center, cand.P ?? 0, cand.D ?? 0, cand.Q ?? 0, cand.s ?? s),
+      );
+      byId("arima-status").textContent = `후보 ${count}/${total}개 적합 완료`;
+    });
+
+    analysisSelect.addEventListener("change", () => {
+      resetSeriesAnalysis();
+      syncContextBar();
+    });
+    byId("arima-auto").addEventListener("click", () => selectDefaultOrder(isSeasonalMode() ? "seasonal" : "auto"));
+    for (const key of ["p", "q", "P", "Q"]) byId(`arima-${key}`).addEventListener("input", () => {
+      stopRecommendation("차수를 직접 설정했어요.");
+      identify(true);
+    });
+    byId("arima-d").addEventListener("input", () => {
+      stopRecommendation("차분 차수를 직접 설정했어요.");
+      setMean(labValue("d") + labValue("D") === 0);
+      identify();
+    });
+    byId("arima-D").addEventListener("input", () => {
+      stopRecommendation("계절차분 차수를 직접 설정했어요.");
+      setMean(labValue("d") + labValue("D") === 0);
+      identify();
+    });
+    byId("arima-s").addEventListener("input", () => {
+      syncPeriodLabels();
+      if (plotSeasonal && view) updateChart();
+      if (byId("adf-seasonal").value !== "0") renderUnitRoot();
+      if (isSeasonalMode()) {
+        stopRecommendation("계절 주기를 변경했어요.");
+        identify();
+      } else {
+        renderCorrelationPlots();
+      }
+    });
+    meanSwitch.addEventListener("click", () => {
+      stopRecommendation();
+      setMean(meanSwitch.getAttribute("aria-checked") !== "true");
+      identify();
+    });
+    byId("id-max-lag").addEventListener("input", renderCorrelationPlots);
+    byId("id-lag-3s").addEventListener("click", () => {
+      const s = currentPeriod() ?? 12;
+      byId("id-max-lag").value = String(Math.min(120, 3 * s));
+      renderCorrelationPlots();
+    });
+    byId("id-lag-4s").addEventListener("click", () => {
+      const s = currentPeriod() ?? 12;
+      byId("id-max-lag").value = String(Math.min(120, 4 * s));
+      renderCorrelationPlots();
+    });
+    byId("id-lag-auto").addEventListener("click", () => {
+      byId("id-max-lag").value = "";
+      renderCorrelationPlots();
+    });
+    for (const name of ["h", "level", "lag"]) byId(`arima-${name}`).addEventListener("change", renderForecast);
+    for (const name of ["h", "lag"]) byId(`arima-${name}`).addEventListener("input", renderForecast);
+    byId("adf-diff").addEventListener("change", () => renderUnitRoot());
+    byId("adf-seasonal").addEventListener("change", () => renderUnitRoot());
+    document.querySelectorAll("[data-adf-type]").forEach((button) => button.addEventListener("click", () => {
+      setAdfType(button.dataset.adfType);
+      renderUnitRoot();
+    }));
+    byId("adf-apply-recommend").addEventListener("click", () => {
+      const targetType = byId("adf-apply-recommend").dataset.applyType;
+      if (!targetType) return;
+      setAdfType(targetType);
+      renderUnitRoot();
+    });
+    byId("adf-lags").addEventListener("input", () => renderUnitRoot());
+    byId("adf-lags").addEventListener("change", () => renderUnitRoot());
+    for (const [id, criterion] of [["adf-auto-aic", "AIC"], ["adf-auto-bic", "BIC"]]) {
+      byId(id).addEventListener("click", () => {
+        const series = view?.series[analysisSelect.selectedIndex];
+        if (!series || series.values.some((point) => !point)) return;
+        const adfDiff = Number(byId("adf-diff").value);
+        const adfSeasonal = Number(byId("adf-seasonal").value);
+        const period = currentPeriod() ?? 12;
+        const raw = series.values.map(({ value }) => value);
+        if (raw.length <= adfDiff + adfSeasonal * period) return;
+        const target = applyDifferences(raw, adfDiff, adfSeasonal, period);
+        const bestLag = selectAdfLag(target, adfType, criterion);
+        byId("adf-lags").value = String(bestLag);
+        renderUnitRoot(`${criterion} 기준으로 추가 시차 k = ${bestLag}을(를) 선택했습니다.`);
+      });
+    }
+    const labResize = new ResizeObserver((entries) => entries.forEach(({ target }) => labPlots.get(target)?.()));
+    document.querySelectorAll(".lab canvas").forEach((canvas) => labResize.observe(canvas));
+
+    mode.addEventListener("change", switchView);
+    document.querySelectorAll("[data-plot-order]").forEach((button) => button.addEventListener("click", () => {
+      plotOrder = Number(button.dataset.plotOrder);
+      updateChart();
+    }));
+    document.querySelectorAll("[data-plot-seasonal]").forEach((button) => button.addEventListener("click", () => {
+      plotSeasonal = Number(button.dataset.plotSeasonal);
+      updateChart();
+    }));
+    byId("show-all").addEventListener("click", () => toggleAll(true));
+    byId("hide-all").addEventListener("click", () => toggleAll(false));
+    byId("rail-open").addEventListener("click", () => input.click());
+    byId("empty-choose").addEventListener("click", () => input.click());
+
+    function redrawAllPlots() {
+      drawChart();
+      labPlots.forEach((draw) => draw());
+    }
+
+    function setInspectorOpen(open, persist = true) {
+      dropzone.classList.toggle("is-inspector-collapsed", !open);
+      byId("toggle-inspector").setAttribute("aria-pressed", String(open));
+      byId("toggle-inspector").setAttribute("aria-label", open ? "분석 설정 패널 접기" : "분석 설정 패널 열기");
+      byId("reopen-inspector").hidden = open;
+      if (persist) {
+        try { localStorage.setItem("tsapp.inspector", open ? "open" : "closed"); } catch {}
+      }
+      requestAnimationFrame(redrawAllPlots);
+    }
+
+    byId("toggle-inspector").addEventListener("click", () => {
+      setInspectorOpen(dropzone.classList.contains("is-inspector-collapsed"));
+    });
+    byId("collapse-inspector").addEventListener("click", () => setInspectorOpen(false));
+    byId("reopen-inspector").addEventListener("click", () => setInspectorOpen(true));
+
+    const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    function effectiveDark() {
+      const explicit = document.documentElement.getAttribute("data-theme");
+      return explicit ? explicit === "dark" : darkMedia.matches;
+    }
+    function syncThemeUi() {
+      const isDark = effectiveDark();
+      byId("theme-icon-sun").toggleAttribute("hidden", !isDark);
+      byId("theme-icon-moon").toggleAttribute("hidden", isDark);
+      byId("theme-tip").textContent = isDark ? "라이트 모드" : "다크 모드";
+      byId("toggle-theme").setAttribute("aria-label", isDark ? "라이트 모드로 전환" : "다크 모드로 전환");
+    }
+    function applyTheme(theme, persist = true) {
+      if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+      else document.documentElement.removeAttribute("data-theme");
+      if (persist) {
+        try { localStorage.setItem("tsapp.theme", theme); } catch {}
+      }
+      syncThemeUi();
+      requestAnimationFrame(redrawAllPlots);
+    }
+    byId("toggle-theme").addEventListener("click", () => {
+      applyTheme(effectiveDark() ? "light" : "dark");
+    });
+    darkMedia.addEventListener("change", () => {
+      if (!document.documentElement.hasAttribute("data-theme")) {
+        syncThemeUi();
+        requestAnimationFrame(redrawAllPlots);
+      }
+    });
+    try {
+      const savedTheme = localStorage.getItem("tsapp.theme");
+      if (savedTheme === "dark" || savedTheme === "light") applyTheme(savedTheme, false);
+      else syncThemeUi();
+      const savedInspector = localStorage.getItem("tsapp.inspector");
+      if (savedInspector === "closed") setInspectorOpen(false, false);
+      else setInspectorOpen(true, false);
+    } catch {
+      syncThemeUi();
+      setInspectorOpen(true, false);
+    }
+
+    new ResizeObserver(drawChart).observe(graphic);
+    syncPeriodLabels();
+    showMessage("시계열 파일을 열어 시작하세요", "CSV 또는 TXT 파일을 이 창에 끌어다 놓을 수 있어요.");
+    byId("arima-status").textContent = "";
+  </script>
+</body>
+</html>

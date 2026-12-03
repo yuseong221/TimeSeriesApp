@@ -1,0 +1,16 @@
+[package]
+name = "timeseries-app"
+version = "1.0.0"
+description = "시계열 분석 데스크톱 앱 (ARIMA · Seasonal ARIMA)"
+authors = ["yuseong221"]
+edition = "2021"
+
+[lib]
+name = "timeseries_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

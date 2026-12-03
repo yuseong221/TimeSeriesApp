@@ -1,0 +1,98 @@
+name: Build & Release Windows App
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows App (NSIS Installer & Portable)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          workspaces: |
+            src-tauri -> target
+
+      - name: Prepare frontend dist
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item -Path index.html -Destination dist/index.html -Force
+          if (Test-Path fonts) {
+            Copy-Item -Path fonts -Destination dist/fonts -Recurse -Force
+          }
+
+      - name: Install Tauri CLI
+        shell: pwsh
+        run: npm install --no-save @tauri-apps/cli@2
+
+      - name: Build Windows Installer (Tauri NSIS)
+        shell: pwsh
+        run: npx tauri build
+
+      - name: Package Portable Executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          Copy-Item -Path "src-tauri/target/release/bundle/nsis/*-setup.exe" -Destination "release-assets/" -Force
+          New-Item -ItemType Directory -Force -Path portable | Out-Null
+          Copy-Item -Path "src-tauri/target/release/timeseries-app.exe" -Destination "portable/TimeSeries.exe" -Force
+          Compress-Archive -Path "portable/TimeSeries.exe" -DestinationPath "release-assets/TimeSeries-windows-x64-portable.zip" -Force
+          Get-ChildItem release-assets | Select-Object Name, Length
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeSeries-Windows
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $files = Get-ChildItem -Path release-assets -File | ForEach-Object { $_.FullName }
+          $notes = @(
+            "## TimeSeries $tag (Windows x64)",
+            "",
+            "- **설치형 (`*-setup.exe`)**: 관리자 권한 없이 현재 사용자 계정에 바로 설치할 수 있습니다.",
+            "- **무설치 실행형 (`TimeSeries-windows-x64-portable.zip`)**: 압축 해제 후 `TimeSeries.exe`를 바로 실행할 수 있습니다.",
+            "",
+            "### 주요 기능",
+            "- 오프라인 시계열 탐색(Plot · 일반/계절 차분), SACF/SPACF, ADF 단위근 검정",
+            "- 파일 업로드 즉시 계절 주기(`s`)·계절차분(`D`) 자동 감지 및 ARIMA / Seasonal ARIMA 자동 적합",
+            "- 잔차 진단(Ljung–Box) 및 다단계 점예측·예측구간, 라이트/다크 모드 지원"
+          ) -join "`n"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --title "TimeSeries $tag" --notes $notes
+          }
