@@ -61,7 +61,8 @@
       --plot-zero: #8A8A85;
       --plot-crosshair: #8A8A85;
       --plot-significant: #F04452;
-      --plot-band: rgba(3, 178, 108, 0.14);
+      --plot-band: rgba(3, 178, 108, 0.16);
+      --plot-band-stroke: rgba(3, 178, 108, 0.50);
       --plot-blue: #03B26C;
       --plot-ink: #1A1A19;
 
@@ -113,8 +114,9 @@
         --plot-zero: #8A857A;
         --plot-crosshair: #8A857A;
         --plot-significant: #FF5E6A;
-        --plot-band: rgba(47, 203, 133, 0.16);
-        --plot-blue: #2FCB85;
+        --plot-band: rgba(47, 203, 133, 0.32);
+        --plot-band-stroke: rgba(94, 240, 176, 0.72);
+        --plot-blue: #46E59D;
         --plot-ink: #E8E5DD;
 
         --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.2);
@@ -150,8 +152,9 @@
       --plot-zero: #8A857A;
       --plot-crosshair: #8A857A;
       --plot-significant: #FF5E6A;
-      --plot-band: rgba(47, 203, 133, 0.16);
-      --plot-blue: #2FCB85;
+      --plot-band: rgba(47, 203, 133, 0.32);
+      --plot-band-stroke: rgba(94, 240, 176, 0.72);
+      --plot-blue: #46E59D;
       --plot-ink: #E8E5DD;
 
       --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.2);
@@ -2445,7 +2448,7 @@
       return simplex.sort((a, b) => a.loss - b.loss)[0];
     }
 
-    function fitArima(values, p, d, q, estimateCenter, P = 0, D = 0, Q = 0, s = 12) {
+    function fitArima(values, p, d, q, estimateCenter, P = 0, D = 0, Q = 0, s = 12, fastScreen = false) {
       const isSeasonal = P > 0 || D > 0 || Q > 0;
       const layers = D ? [values] : differences(values, d);
       const series = D ? applyDifferences(values, d, D, s) : layers.at(-1);
@@ -2499,13 +2502,19 @@
             const maStart = Array(dim).fill(0);
             if (q) maStart[p] = Math.atanh(.45);
             if (Q) maStart[p + q + P] = Math.atanh(.55);
-            addStart(maStart);
+            if (!fastScreen || starts.length < 2) addStart(maStart);
           }
-          const maxIter = Math.min(360, Math.max(200, 75 * dim));
-          const polishIter = Math.min(200, Math.max(120, 50 * dim));
-          let best = starts.map((start) => minimize(objective, start, maxIter, .28, 1e-4)).sort((a, b) => a.loss - b.loss)[0];
-          best = minimize(objective, best.x, polishIter, .08, 5e-5);
-          x = best.x;
+          if (fastScreen) {
+            const maxIter = Math.min(180, Math.max(90, 40 * dim));
+            const best = starts.map((start) => minimize(objective, start, maxIter, .28, 5e-4)).sort((a, b) => a.loss - b.loss)[0];
+            x = best.x;
+          } else {
+            const maxIter = Math.min(360, Math.max(200, 75 * dim));
+            const polishIter = Math.min(200, Math.max(120, 50 * dim));
+            let best = starts.map((start) => minimize(objective, start, maxIter, .28, 1e-4)).sort((a, b) => a.loss - b.loss)[0];
+            best = minimize(objective, best.x, polishIter, .08, 5e-5);
+            x = best.x;
+          }
         }
       }
       const fit = evaluate(x, true);
@@ -2698,13 +2707,25 @@
         await new Promise((resolve) => setTimeout(resolve, 0));
         if (!isCurrent()) return null;
         try {
-          const { aic, aicc, bic } = fitArima(values, p, d, q, mean, P, D, Q, s);
+          const { aic, aicc, bic } = fitArima(values, p, d, q, mean, P, D, Q, s, true);
           const candidate = { p, d, q, P, D, Q, s, aic, aicc, bic };
           candidates.push(candidate);
-          if (Number.isFinite(aicc) && (!best || aicc < best.aicc)) best = candidate;
         } catch {
           candidates.push({ p, d, q, P, D, Q, s });
         }
+      }
+      const ranked = candidates.filter((c) => Number.isFinite(c.aicc)).sort((a, b) => a.aicc - b.aicc);
+      for (const topCand of ranked.slice(0, 3)) {
+        if (!isCurrent()) return null;
+        try {
+          const { aic, aicc, bic } = fitArima(values, topCand.p, d, topCand.q, mean, topCand.P, D, topCand.Q, s, false);
+          topCand.aic = aic;
+          topCand.aicc = aicc;
+          topCand.bic = bic;
+        } catch {}
+      }
+      for (const candidate of candidates) {
+        if (Number.isFinite(candidate.aicc) && (!best || candidate.aicc < best.aicc)) best = candidate;
       }
       return { best, mean, candidates };
     }
@@ -3391,32 +3412,18 @@
       byId("arima-D").value = initD;
       byId("arima-s").value = initS;
       byId("arima-p").value = 0;
-      byId("arima-q").value = seasonal ? 1 : 0;
+      byId("arima-q").value = 0;
       byId("arima-P").value = 0;
-      byId("arima-Q").value = seasonal ? 1 : 0;
+      byId("arima-Q").value = 0;
       syncPeriodLabels();
       setMean(initMean);
       identify();
 
-      // Immediate baseline fit so the app is fitted as soon as the file loads
-      try {
-        const baseQ = seasonal ? 1 : 0;
-        const baseSQ = seasonal ? 1 : 0;
-        let quickFit = null;
-        try {
-          quickFit = fitArima(values, 0, initRegD, baseQ, initMean, 0, initD, baseSQ, initS);
-        } catch {
-          byId("arima-q").value = 0;
-          byId("arima-Q").value = 0;
-          quickFit = fitArima(values, 0, initRegD, 0, initMean, 0, initD, 0, initS);
-        }
-        renderFit(quickFit);
-      } catch {}
-
       const total = seasonal ? 36 : 16;
       const prefix = seasonal
-        ? (autoDetectedSeasonal ? `계절성 자동 감지(s=${seasonal.s}, D=${seasonal.D}) · 최적 모형 탐색 중` : `계절 ARIMA(D=${seasonal.D}, s=${seasonal.s}) 최적 모형 탐색 중`)
-        : "최적 ARIMA 모형 탐색 중";
+        ? (autoDetectedSeasonal ? `계절성 자동 감지(s=${seasonal.s}, D=${seasonal.D}) · 추천 모형 탐색 중` : `계절 ARIMA(D=${seasonal.D}, s=${seasonal.s}) 추천 모형 탐색 중`)
+        : "추천 ARIMA 모형 탐색 중";
+      byId("eyebrow-model").textContent = "추천 모형 탐색 중…";
       selectionMessage(`${prefix} · 0/${total}`);
 
       const result = await backgroundRecommendation(values, (count, maxCount = total) => {
@@ -3433,6 +3440,7 @@
         return;
       }
       const { best, mean, candidates } = result;
+      const fitS = best.s && best.s > 1 ? best.s : initS;
       byId("arima-p").value = best.p;
       byId("arima-d").value = best.d;
       byId("arima-q").value = best.q;
@@ -3444,12 +3452,15 @@
       setMean(mean);
       identify();
       try {
-        const bestFit = fitArima(values, best.p, best.d, best.q, mean, best.P ?? 0, best.D ?? 0, best.Q ?? 0, best.s ?? initS);
+        const bestFit = fitArima(values, best.p, best.d, best.q, mean, best.P ?? 0, best.D ?? 0, best.Q ?? 0, fitS);
         renderFit(bestFit);
-        const diffLen = values.length - best.d - (best.D ?? 0) * (best.s ?? initS);
+        const diffLen = values.length - best.d - (best.D ?? 0) * fitS;
         byId("arima-status").textContent = `${modelName(bestFit)} 자동 적합 완료 · 가우스 최대우도 · 차분 후 ${diffLen}개`;
-      } catch {}
-      renderComparison(candidates, (cand) => fitArima(values, cand.p, cand.d, cand.q, mean, cand.P ?? 0, cand.D ?? 0, cand.Q ?? 0, cand.s ?? initS));
+        requestAnimationFrame(redrawAllPlots);
+      } catch (error) {
+        byId("arima-status").textContent = error.message;
+      }
+      renderComparison(candidates, (cand) => fitArima(values, cand.p, cand.d, cand.q, mean, cand.P ?? 0, cand.D ?? 0, cand.Q ?? 0, cand.s && cand.s > 1 ? cand.s : fitS));
       selectionMessage(
         `${autoDetectedSeasonal ? "계절성 자동 추천" : "자동 추천"} ${modelName(best)} 적합 완료 · 최소 AICc ${displayNumber(best.aicc)}`,
       );
@@ -3842,6 +3853,7 @@
       const tones = ["grid", "axis", "zero", "crosshair", "significant", "band", "blue", "ink"];
       return Object.fromEntries([
         ...tones.map((name) => [name, style.getPropertyValue(`--plot-${name}`).trim()]),
+        ["bandStroke", style.getPropertyValue("--plot-band-stroke").trim()],
         ...["muted", "surface"].map((name) => [name, style.getPropertyValue(`--${name}`).trim()]),
       ]);
     }
@@ -3919,10 +3931,22 @@
         predictions.forEach(({ high }, i) => i ? ctx.lineTo(x(start + i), y(high)) : ctx.moveTo(x(start), y(high)));
         for (let i = predictions.length - 1; i >= 0; i--) ctx.lineTo(x(start + i), y(predictions[i].low));
         ctx.closePath(); ctx.fillStyle = tone.band; ctx.fill();
+        if (tone.bandStroke) {
+          ctx.strokeStyle = tone.bandStroke;
+          ctx.lineWidth = 1.15;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          predictions.forEach(({ high }, i) => i ? ctx.lineTo(x(start + i), y(high)) : ctx.moveTo(x(start), y(high)));
+          ctx.stroke();
+          ctx.beginPath();
+          predictions.forEach(({ low }, i) => i ? ctx.lineTo(x(start + i), y(low)) : ctx.moveTo(x(start), y(low)));
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
       }
       for (const { values, color = "blue", band = false, dashed = false } of lines) {
         if (band) continue;
-        ctx.lineWidth = 1.7;
+        ctx.lineWidth = interval && color === "blue" ? 2.2 : 1.7;
         if (limit) {
           values.forEach((value, i) => {
             if (!Number.isFinite(value)) return;
