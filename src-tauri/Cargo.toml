@@ -1,6 +1,6 @@
 [package]
 name = "timeseries-app"
-version = "1.0.1"
+version = "1.0.2"
 description = "시계열 분석 데스크톱 앱 (ARIMA · Seasonal ARIMA)"
 authors = ["yuseong221"]
 edition = "2021"

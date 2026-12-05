@@ -219,7 +219,7 @@
     .rail-brand {
       width: 36px;
       height: 36px;
-      margin-bottom: 14px;
+      margin-bottom: 6px;
       border-radius: 10px;
       background: var(--surface-2);
       display: grid;
@@ -227,6 +227,21 @@
       flex-shrink: 0;
     }
     .rail-brand svg { width: 20px; height: 20px; display: block; }
+    .rail-divider {
+      width: 24px;
+      height: 1px;
+      margin: 4px 0;
+      background: var(--hairline);
+      flex-shrink: 0;
+    }
+    #toggle-inspector .pane-fill {
+      fill: currentColor;
+      fill-opacity: 0;
+      transition: fill-opacity var(--t-fast) var(--ease);
+    }
+    #toggle-inspector[aria-pressed="true"] .pane-fill {
+      fill-opacity: .24;
+    }
     .dashboard-tabs {
       display: flex;
       flex-direction: column;
@@ -1013,6 +1028,7 @@
         gap: 8px;
       }
       .rail-brand { margin-bottom: 0; width: 32px; height: 32px; }
+      .rail-divider { display: none; }
       .rail-spacer { display: none; }
       .rail-utils { flex-direction: row; order: 2; }
       .dashboard-tabs {
@@ -1075,6 +1091,17 @@
         <h1 class="sr-only">시계열 분석 대시보드</h1>
       </div>
 
+      <button type="button" class="rail-btn" id="toggle-inspector" aria-label="분석 설정 패널 접기" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect class="pane-fill" x="3" y="3" width="6" height="18" rx="2" stroke="none"/>
+          <rect width="18" height="18" x="3" y="3" rx="2"/>
+          <path d="M9 3v18"/>
+        </svg>
+        <span class="rail-tip" id="inspector-tip" aria-hidden="true">분석 설정 접기 (Ctrl+B)</span>
+      </button>
+
+      <span class="rail-divider" aria-hidden="true"></span>
+
       <div class="dashboard-tabs" role="tablist" aria-label="시계열 분석 도구" aria-orientation="vertical">
         <button type="button" class="rail-btn" role="tab" id="tab-plot" aria-controls="panel-plot" aria-selected="true" aria-label="Plot">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
@@ -1115,10 +1142,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
           <span class="rail-tip" aria-hidden="true">파일 열기</span>
         </button>
-        <button type="button" class="rail-btn" id="toggle-inspector" aria-label="분석 설정 패널 접기" aria-pressed="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-          <span class="rail-tip" aria-hidden="true">분석 설정 패널</span>
-        </button>
         <button type="button" class="rail-btn" id="toggle-theme" aria-label="테마 전환">
           <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
           <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -1132,9 +1155,6 @@
       <div class="inspector-section" aria-label="데이터">
         <div class="inspector-head">
           <span class="eyebrow">데이터</span>
-          <button type="button" class="icon-btn" id="collapse-inspector" aria-label="설정 패널 닫기" title="설정 패널 닫기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-          </button>
         </div>
         <button class="button-primary" id="choose" type="button" aria-describedby="file-format">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
@@ -1208,9 +1228,6 @@
             <span id="eyebrow-series" class="num">시계열 대기</span>
             <span class="sep" aria-hidden="true">·</span>
             <span id="eyebrow-model" class="num">모형 미적합</span>
-          </div>
-          <div class="context-actions">
-            <button type="button" class="ghost-btn" id="reopen-inspector" hidden>설정 열기</button>
           </div>
         </div>
 
@@ -4377,7 +4394,7 @@
       dropzone.classList.toggle("is-inspector-collapsed", !open);
       byId("toggle-inspector").setAttribute("aria-pressed", String(open));
       byId("toggle-inspector").setAttribute("aria-label", open ? "분석 설정 패널 접기" : "분석 설정 패널 열기");
-      byId("reopen-inspector").hidden = open;
+      byId("inspector-tip").textContent = open ? "분석 설정 접기 (Ctrl+B)" : "분석 설정 열기 (Ctrl+B)";
       if (persist) {
         try { localStorage.setItem("tsapp.inspector", open ? "open" : "closed"); } catch {}
       }
@@ -4387,8 +4404,12 @@
     byId("toggle-inspector").addEventListener("click", () => {
       setInspectorOpen(dropzone.classList.contains("is-inspector-collapsed"));
     });
-    byId("collapse-inspector").addEventListener("click", () => setInspectorOpen(false));
-    byId("reopen-inspector").addEventListener("click", () => setInspectorOpen(true));
+    window.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "b") {
+        event.preventDefault();
+        setInspectorOpen(dropzone.classList.contains("is-inspector-collapsed"));
+      }
+    });
 
     const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
     function effectiveDark() {
